@@ -1,0 +1,2436 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MapScout AI — Google Maps Lead &amp; Opportunity Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/vendor/leaflet.css" />
+  <link rel="stylesheet" href="/static/styles.css?v=30" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 34 34" fill="none">
+            <circle cx="17" cy="17" r="13" stroke="#fff" stroke-width="0.9" opacity="0.65"/>
+            <circle cx="17" cy="17" r="8" stroke="#fff" stroke-width="0.8" opacity="0.5"/>
+            <path d="M17 1v32M1 17h32" stroke="#fff" stroke-width="0.75" opacity="0.5"/>
+            <path d="M17 17L7 25A13 13 0 0 1 4.2 19.2Z" fill="#fff" opacity="0.55"/>
+            <ellipse cx="11.5" cy="13.8" rx="4.2" ry="1.5" stroke="#fff" stroke-width="1"/>
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M11.5 3.6a3.9 3.9 0 0 0-3.9 3.9c0 2.6 3.2 5.6 3.9 6.1.7-.5 3.9-3.5 3.9-6.1a3.9 3.9 0 0 0-3.9-3.9Zm0 5.4a1.6 1.6 0 1 1 0-3.2 1.6 1.6 0 0 1 0 3.2Z" fill="#fff"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">MapScout</div>
+          <div class="brand-sub">Radar &amp; Revenue OS</div>
+        </div>
+        <button class="icon-btn mobile-only" id="closeSidebarBtn" aria-label="Close navigation">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <nav class="nav" aria-label="Primary navigation">
+        <div class="nav-group-label">Discover</div>
+        <button class="nav-item active" data-view="radar">
+          <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10" r="3.5" stroke="currentColor" stroke-width="1.5"/><path d="M10 10l5.2-5.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>Live Radar</span>
+        </button>
+        <button class="nav-item" data-view="clients">
+          <svg viewBox="0 0 20 20" fill="none"><circle cx="8" cy="7" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M2.75 16c0-2.6 2.35-4.5 5.25-4.5 1.1 0 2.1.27 2.93.74" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M12.2 14.2l1.8 1.8 3.5-3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Potential Clients</span>
+          <span class="nav-badge nav-badge-ok" id="navPotentialCount">0</span>
+        </button>
+
+        <div class="nav-group-label">CRM &amp; Sales</div>
+        <button class="nav-item" data-view="pipeline">
+          <svg viewBox="0 0 20 20" fill="none"><rect x="2.5" y="3.5" width="4" height="13" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="8" y="3.5" width="4" height="9.2" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="13.5" y="3.5" width="4" height="6" rx="1" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span>Pipeline</span>
+          <span class="nav-badge hidden" id="navPipelineCount">0</span>
+        </button>
+        <button class="nav-item" data-view="leads">
+          <svg viewBox="0 0 20 20" fill="none"><rect x="2.75" y="3.5" width="14.5" height="13" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M2.75 7.5h14.5M7.5 7.5v9" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span>Companies</span>
+          <span class="nav-badge" id="navLeadsCount">0</span>
+        </button>
+        <button class="nav-item" data-view="organizer">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M2.75 6a1.75 1.75 0 011.75-1.75h3.4l1.6 1.75h6A1.75 1.75 0 0117.25 7.75v6.5A1.75 1.75 0 0115.5 16h-11a1.75 1.75 0 01-1.75-1.75V6z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M6.5 10.5h7M6.5 13h4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <span>Organizer</span>
+          <span class="nav-badge hidden" id="navOrgCount">0</span>
+        </button>
+        <button class="nav-item" data-view="locations">
+          <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.25" stroke="currentColor" stroke-width="1.5"/><path d="M2.9 10h14.2M10 2.75c2.1 2.05 3.25 4.5 3.25 7.25S12.1 15.2 10 17.25C7.9 15.2 6.75 12.75 6.75 10S7.9 4.8 10 2.75z" stroke="currentColor" stroke-width="1.35"/></svg>
+          <span>Locations</span>
+          <span class="nav-badge hidden" id="navLocCount">0</span>
+        </button>
+        <button class="nav-item" data-view="tasks">
+          <svg viewBox="0 0 20 20" fill="none"><rect x="3" y="4.2" width="14" height="12.5" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M13 2.5v3M7 2.5v3M3 8.2h14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="m7.5 12.2 1.7 1.7 3.3-3.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Follow-ups</span>
+          <span class="nav-badge nav-badge-warn hidden" id="navTaskCount">0</span>
+        </button>
+        <button class="nav-item" data-view="outreach">
+          <svg viewBox="0 0 20 20" fill="none"><path d="m17.5 2.5-6 15-3-6.5-6.5-3 15.5-5.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m17.5 2.5-9 8.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <span>Outreach Hub</span>
+        </button>
+        <button class="nav-item" data-view="automations">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M11 2.5 4.5 11h4l-1 6.5L14 9h-4l1-6.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <span>Automation Hub</span>
+          <span class="nav-badge nav-badge-warn hidden" id="navAutoCount">0</span>
+        </button>
+
+        <div class="nav-group-label">Intelligence</div>
+        <button class="nav-item" data-view="analytics">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M3 16.5V4M3 16.5h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="m6 12.5 3.2-3.2 2.6 2.4 4.2-4.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Analytics</span>
+        </button>
+        <button class="nav-item" data-view="reports">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M5 2.75h6.75L15.75 6.75v10.5a1 1 0 01-1 1H5a1 1 0 01-1-1V3.75a1 1 0 011-1z" stroke="currentColor" stroke-width="1.5"/><path d="M11.5 2.75V7h4.25M7 10.5h6M7 13.75h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>Daily Reports</span>
+          <span class="nav-badge" id="navReportsCount">0</span>
+        </button>
+        <button class="nav-item" data-view="schedules">
+          <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10.5" r="6.75" stroke="currentColor" stroke-width="1.5"/><path d="M10 6.75v4l2.75 1.5M7.5 2.25h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>Daily Schedule</span>
+        </button>
+
+        <div class="nav-group-label">System</div>
+        <button class="nav-item" data-view="settings">
+          <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="2.75" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="agent-card" id="sidebarAgentCard">
+          <div class="agent-card-top">
+            <span class="status-dot" id="agentStatusDot"></span>
+            <span class="agent-card-title" id="agentStatusText">Agent Idle</span>
+          </div>
+          <div class="agent-card-sub" id="agentStatusSub">Ready to roam Google Maps</div>
+          <div class="progress-track hidden" id="sidebarProgressTrack">
+            <div class="progress-fill" id="sidebarProgressFill" style="width:0%"></div>
+          </div>
+          <div class="agent-next" id="sidebarNextSchedule">No active daily schedule</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-only" id="openSidebarBtn" aria-label="Open navigation">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M3 5.5h14M3 10h14M3 14.5h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </button>
+          <div>
+            <h1 class="page-title" id="pageTitle">Live Radar</h1>
+          </div>
+          <span class="sse-pill" id="ssePill" title="Real-time event stream">
+            <span class="sse-dot"></span>
+            <span id="sseText">Live</span>
+          </span>
+        </div>
+        <div class="topbar-right">
+          <button class="btn btn-secondary btn-sm cmd-trigger-btn" id="openCmdBtn" title="Run command or jump anywhere (Ctrl+K / Cmd+K)">
+            <svg viewBox="0 0 18 18" fill="none"><path d="M4 5.5L8 9l-4 3.5M9.5 12.5h4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Command</span>
+            <kbd class="kbd-chip">⌘K</kbd>
+          </button>
+          <button class="btn btn-secondary btn-sm gesture-trigger-btn" id="toggleGesturesBtn" type="button" title="Webcam hand-gesture control &amp; Holo HUD (Alt+H)" aria-pressed="false">
+            <span class="gesture-btn-dot" aria-hidden="true"></span>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8.5 13V6a1.25 1.25 0 0 1 2.5 0v5m0-6.2V4.5a1.25 1.25 0 0 1 2.5 0V11m0-5.2a1.25 1.25 0 0 1 2.5 0v6.2m0-3.5a1.25 1.25 0 0 1 2.5 0v6a6 6 0 0 1-6 6h-1.8a5.2 5.2 0 0 1-4.5-2.6L4.2 14.3a1.25 1.25 0 0 1 2.15-1.26L8.5 15.8V13Z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="gesture-btn-label">Hands</span>
+          </button>
+          <button class="btn btn-secondary btn-sm hide-sm-btn" id="btnQuickAddLeadTop" title="Add company manually">
+            <svg viewBox="0 0 18 18" fill="none"><path d="M9 3.75v10.5M3.75 9h10.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <span>Add</span>
+          </button>
+          <div class="notif-wrap">
+            <button class="icon-btn notif-btn" id="notifBellBtn" title="Follow-ups & notifications" aria-label="Notifications">
+              <svg viewBox="0 0 20 20" fill="none" width="17" height="17"><path d="M5.5 7.8a4.5 4.5 0 019 0c0 4.6 2 6 2 6h-13s2-1.4 2-6z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.5 16a1.7 1.7 0 003 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <span class="notif-dot hidden" id="notifDot">0</span>
+            </button>
+            <div class="notif-popover hidden" id="notifPopover" role="dialog" aria-label="Notifications">
+              <div class="notif-head">
+                <strong>Due Follow-ups &amp; Activity</strong>
+                <button type="button" class="link-btn-xs" id="notifOpenTasks">Open queue</button>
+              </div>
+              <div class="notif-body" id="notifBody"></div>
+            </div>
+          </div>
+          <button class="icon-btn hidden" id="btnLockApp" title="Lock dashboard" aria-label="Lock dashboard">
+            <svg viewBox="0 0 20 20" fill="none" width="16" height="16"><rect x="4" y="9" width="12" height="8" rx="1.8" stroke="currentColor" stroke-width="1.5"/><path d="M6.8 9V6.8a3.2 3.2 0 016.4 0V9" stroke="currentColor" stroke-width="1.5"/></svg>
+          </button>
+          <button class="btn btn-secondary btn-sm hide-md-btn" id="topGenReportBtn">
+            <svg viewBox="0 0 18 18" fill="none"><path d="M4.5 2.5h6l3 3v10h-9v-13z" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 2.5v3h3M7 9.5h4M7 12h2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            <span>Daily Digest</span>
+          </button>
+          <button class="btn btn-primary btn-sm" id="topQuickActionBtn">
+            <svg viewBox="0 0 18 18" fill="none"><path d="M5 3.75l9 5.25-9 5.25V3.75z" fill="currentColor"/></svg>
+            <span>New Roam</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- VIEW 1: LIVE RADAR -->
+        <section class="view active" id="view-radar">
+          <!-- KPI Row -->
+          <div class="kpi-grid">
+            <button class="kpi-card" data-jump-segment="all">
+              <div class="kpi-label">Companies Tracked</div>
+              <div class="kpi-value" id="kpiTotal">0</div>
+              <div class="kpi-meta"><span id="kpiWithPhone">0</span> with phone · <span id="kpiWithEmail">0</span> email</div>
+            </button>
+            <button class="kpi-card kpi-danger" data-jump-segment="no_website">
+              <div class="kpi-label">No Website</div>
+              <div class="kpi-value" id="kpiNoWeb">0</div>
+              <div class="kpi-meta">+<span id="kpiWeakWeb">0</span> social, broken, outdated</div>
+            </button>
+            <button class="kpi-card kpi-saas" data-jump-segment="needs_saas">
+              <div class="kpi-label">Needs SaaS</div>
+              <div class="kpi-value" id="kpiSaas">0</div>
+              <div class="kpi-meta">Missing booking, CRM or portal</div>
+            </button>
+            <button class="kpi-card kpi-auto" data-jump-segment="needs_automation">
+              <div class="kpi-label">Needs Automation</div>
+              <div class="kpi-value" id="kpiAuto">0</div>
+              <div class="kpi-meta">Chat, review &amp; follow-up gaps</div>
+            </button>
+            <button class="kpi-card kpi-accent" data-jump-segment="new_today">
+              <div class="kpi-label">New Today</div>
+              <div class="kpi-value" id="kpiNewToday">0</div>
+              <div class="kpi-meta"><span id="kpiHot">0</span> HOT leads (76+)</div>
+            </button>
+          </div>
+
+          <!-- Roam Launcher -->
+          <div class="card launcher-card">
+            <form id="roamForm" class="launcher-form">
+              <div class="field field-location">
+                <label for="roamLocation">Target City / Area</label>
+                <input id="roamLocation" type="text" placeholder="e.g. Ahmedabad, Gujarat" value="Ahmedabad, Gujarat" required />
+              </div>
+              <div class="field field-niches">
+                <label for="roamNiches">Company Types / Niches <span class="muted" id="roamNichesHint">(locked to Quick Packs)</span></label>
+                <input id="roamNiches" type="text" placeholder="e.g. Dental clinic, Gym, Salon" value="Dental clinic, Salon" required />
+              </div>
+              <div class="field field-compact">
+                <label for="roamGrid">Roam Grid</label>
+                <select id="roamGrid">
+                  <option value="1">1×1 (1 zone)</option>
+                  <option value="2" selected>2×2 (4 zones)</option>
+                  <option value="3">3×3 (9 zones)</option>
+                </select>
+              </div>
+              <div class="field field-compact">
+                <label for="roamRadius">Radius</label>
+                <select id="roamRadius">
+                  <option value="3">3 km</option>
+                  <option value="6" selected>6 km</option>
+                  <option value="10">10 km</option>
+                  <option value="18">18 km</option>
+                </select>
+              </div>
+              <div class="field field-compact">
+                <label for="roamMax">Max / Zone</label>
+                <select id="roamMax">
+                  <option value="6">6</option>
+                  <option value="10" selected>10</option>
+                  <option value="15">15</option>
+                  <option value="25">25</option>
+                </select>
+              </div>
+              <div class="field field-check">
+                <label class="checkbox-inline" title="Also inspect recent Google reviews, owner reply rate, and complaint keywords (slower)">
+                  <input id="roamDeep" type="checkbox" />
+                  <span>Scan reviews</span>
+                </label>
+              </div>
+              <div class="field field-cta">
+                <button type="submit" class="btn btn-primary" id="startRoamBtn">
+                  <svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="M9 9l4.2-4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="9" cy="9" r="1.8" fill="currentColor"/></svg>
+                  <span>Start Roaming</span>
+                </button>
+              </div>
+            </form>
+            <div class="preset-row">
+              <span class="preset-label">Quick packs:</span>
+              <div class="packs-chips-inline" id="radarPacksBar"></div>
+              <button type="button" class="chip pack-edit-chip" id="openPacksModalBtn" title="Add, edit, enable/disable Quick Packs">⚙ Edit Packs</button>
+              <button type="button" class="pack-focus-badge pfb-on" id="packFocusBadge" title="All scans focus strictly on Quick Packs">Packs Only · ON</button>
+              <span class="pin-hint-bar hidden" id="pinHintBar">
+                <span id="pinHintText">Target pinned</span>
+                <button type="button" class="link-btn-xs" id="usePinLocationBtn">Use pin</button>
+              </span>
+              <button type="button" class="btn btn-danger btn-xs radar-reset-btn" id="radarResetBtn" title="Delete all old data and start a fresh scan">
+                <svg viewBox="0 0 18 18" fill="none" width="13" height="13"><path d="M3 5h12M7 5V3.5h4V5M5 5l.7 9.5a1 1 0 001 .9h4.6a1 1 0 001-.9L13 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Delete All &amp; New Scan</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="radar-filter-banner hidden" id="radarFilteredBanner">
+            <span id="radarFilteredText">Showing filtered companies on radar</span>
+            <button type="button" class="btn btn-secondary btn-xs" id="radarClearFilterBtn">Show All Companies</button>
+          </div>
+
+          <!-- Active Scan Banner -->
+          <div class="active-banner hidden" id="activeBanner">
+            <div class="active-banner-left">
+              <span class="pulse-ring"></span>
+              <div>
+                <div class="active-banner-title" id="activeBannerTitle">Roaming Google Maps...</div>
+                <div class="active-banner-sub" id="activeBannerSub">Preparing sector grid...</div>
+              </div>
+            </div>
+            <div class="active-banner-metrics">
+              <div><strong id="abFound">0</strong><span>Found</span></div>
+              <div><strong id="abNew">0</strong><span>New</span></div>
+              <div class="txt-danger"><strong id="abNoWeb">0</strong><span>No Web</span></div>
+              <div class="txt-saas"><strong id="abSaas">0</strong><span>SaaS</span></div>
+              <div class="txt-auto"><strong id="abAuto">0</strong><span>Auto</span></div>
+              <div class="txt-accent"><strong id="abHot">0</strong><span>HOT</span></div>
+            </div>
+            <div class="active-banner-right">
+              <div class="progress-track wide"><div class="progress-fill" id="activeBannerFill" style="width:0%"></div></div>
+              <button class="btn btn-danger btn-sm" id="stopRoamBtn">Stop</button>
+            </div>
+          </div>
+
+          <!-- Map + Live Feed Split -->
+          <div class="radar-grid">
+            <div class="card map-card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <h2 class="card-title">Doppler Radar</h2>
+                  <span class="muted-sm mono" id="mapCountLabel">0</span>
+                </div>
+                <div class="map-filters" id="mapFilters">
+                  <button class="seg-btn active" data-map-filter="all">All</button>
+                  <button class="seg-btn" data-map-filter="potential" title="Show only qualified potential clients">Potential</button>
+                  <button class="seg-btn" data-map-filter="no_website">No Web</button>
+                  <button class="seg-btn" data-map-filter="needs_saas">SaaS</button>
+                  <button class="seg-btn" data-map-filter="needs_automation">Auto</button>
+                  <button class="seg-btn" data-map-filter="hot">HOT</button>
+                  <span class="filter-sep"></span>
+                  <button class="seg-btn toggle-btn active" id="toggleZonesBtn" title="Toggle tracked radar zones & area tags">Zones</button>
+                  <button class="seg-btn toggle-btn active" id="toggleHeatBtn" title="Toggle Doppler opportunity heatmap">Heat</button>
+                  <button class="seg-btn toggle-btn active" id="toggleSweepBtn" title="Toggle rotating radar sweep">Sweep</button>
+                  <button class="seg-btn toggle-btn active" id="toggleBasemapBtn" title="Switch Satellite / Dark Street map">Sat</button>
+                  <button class="icon-btn-sm" id="fitMapBtn" title="Center radar on leads">
+                    <svg viewBox="0 0 16 16" fill="none"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="heat-mode-bar" id="heatModeBar" role="group" aria-label="Heatmap intensity mode">
+                <span class="hmb-label">INTENSITY:</span>
+                <div class="hmb-pills">
+                  <button type="button" class="hmb-btn active" data-heat-mode="need" title="Combined website deficit, SaaS, automation &amp; demand urgency">Work Need</button>
+                  <button type="button" class="hmb-btn" data-heat-mode="web" title="Missing, broken, social-only &amp; outdated website intensity">Web Build</button>
+                  <button type="button" class="hmb-btn" data-heat-mode="saas" title="Missing booking, CRM &amp; portal SaaS need">SaaS</button>
+                  <button type="button" class="hmb-btn" data-heat-mode="auto" title="Chat, WhatsApp, follow-up &amp; review automation need">Automation</button>
+                  <button type="button" class="hmb-btn" data-heat-mode="urgent" title="High-ROI urgent prospects (HOT + high reviews + unanswered)">Urgency</button>
+                  <button type="button" class="hmb-btn" data-heat-mode="volume" title="Total stacked workload density across an area">Volume</button>
+                </div>
+                <div class="hmb-spectrum" title="Blue/Green = Low · Yellow/Orange = Moderate/Strong · Red/Magenta = High/Critical">
+                  <span>Low</span>
+                  <i class="hmb-grad"></i>
+                  <span>Critical</span>
+                </div>
+              </div>
+              <div id="radarMap" class="radar-map"></div>
+              <div class="map-legend">
+                <span><i class="dot dot-danger"></i> No Website</span>
+                <span><i class="dot dot-warn"></i> Social / Broken</span>
+                <span><i class="dot dot-saas"></i> Needs SaaS</span>
+                <span><i class="dot dot-auto"></i> Needs Automation</span>
+                <span><i class="dot dot-ok"></i> Digital Ready</span>
+                <span class="legend-sep"></span>
+                <span><i class="dot dot-pin"></i> Target Pin</span>
+                <span class="legend-hint">Click to pin</span>
+              </div>
+            </div>
+
+            <div class="card stream-card">
+              <div class="card-header stream-header">
+                <div class="tab-bar" id="streamTabs">
+                  <button class="tab-btn active" data-stream-tab="areas">Areas <span class="tab-cnt" id="areasTabCount">0</span></button>
+                  <button class="tab-btn" data-stream-tab="discoveries">Live Sweep</button>
+                  <button class="tab-btn" data-stream-tab="logs">Log</button>
+                </div>
+                <button type="button" class="link-btn-xs hidden" id="clearAreaFocusSideBtn">Show all</button>
+              </div>
+              <!-- Live Radar Sweep Telemetry Strip -->
+              <div class="sweep-ticker" id="liveSweepBar">
+                <span class="st-badge" id="sweepModeBadge"><i class="st-dot"></i><span id="sweepModeText">LIVE</span></span>
+                <span class="st-hdg mono" id="sweepHdgText">HDG ---°</span>
+                <button type="button" class="st-ping" id="sweepPingBtn" title="Locate last pinged company on radar">Sweeping tracked areas…</button>
+              </div>
+              <!-- Tab 1: Tracked Areas & Companies (Default) -->
+              <div class="stream-pane" id="areasPane">
+                <div class="pane-toolbar">
+                  <input type="search" id="areaSideSearch" class="pane-search" placeholder="Filter area or company…" autocomplete="off" />
+                  <button type="button" class="btn-ghost-xs" id="toggleAreaSortBtn" title="Sort areas by work-need intensity or company count">By Need</button>
+                  <button type="button" class="btn-ghost-xs" id="toggleExpandAreasBtn" title="Expand or collapse all areas">Expand</button>
+                </div>
+                <div class="stream-scroll" id="areasAccordionList">
+                  <div class="empty-inline">Start a roam to track areas &amp; companies live.</div>
+                </div>
+              </div>
+              <!-- Tab 2: Live Sweep Discoveries -->
+              <div class="stream-scroll hidden" id="discoveriesPane">
+                <div class="empty-inline">Start a roam to stream live Google Maps discoveries here.</div>
+              </div>
+              <!-- Tab 3: Agent Log -->
+              <div class="stream-scroll log-body hidden" id="logsPane">
+                <div class="empty-inline">Waiting for agent activity...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Full-Width: All Tracked Areas & Companies Directory -->
+          <div class="card tracked-card" id="trackedAreasCard">
+            <div class="card-header tracked-header">
+              <div>
+                <h2 class="card-title">All Tracked Areas &amp; Companies</h2>
+                <p class="card-sub" id="trackedAreasSubtitle">Every area and radar zone tracked by the live radar</p>
+              </div>
+              <div class="tracked-controls">
+                <input type="search" id="trackedDirSearch" class="pane-search tracked-search" placeholder="Search area, zone, company…" autocomplete="off" />
+                <select id="trackedDirSort" class="select-xs" aria-label="Sort areas">
+                  <option value="intensity" selected>Work Intensity</option>
+                  <option value="count">Most Companies</option>
+                  <option value="hot">Most HOT</option>
+                  <option value="no_web">Most No Website</option>
+                  <option value="score">Highest Score</option>
+                  <option value="alpha">Area A–Z</option>
+                </select>
+                <div class="view-seg" id="trackedViewSeg">
+                  <button type="button" class="seg-btn active" data-dir-view="grouped">By Area</button>
+                  <button type="button" class="seg-btn" data-dir-view="table">Table</button>
+                </div>
+                <button type="button" class="btn btn-secondary btn-xs hidden" id="clearAreaFocusDirBtn">Clear filter ×</button>
+                <button type="button" class="btn btn-secondary btn-xs" id="exportTrackedCsvBtn" title="Export currently tracked companies as CSV">CSV</button>
+              </div>
+            </div>
+            <!-- Radar Scan Zones Strip -->
+            <div class="zones-strip" id="trackedZonesStrip"></div>
+            <!-- Clickable Area Filter Chips -->
+            <div class="area-chips-row" id="trackedAreaChips"></div>
+            <!-- Directory Body -->
+            <div class="tracked-body" id="trackedAreasBody">
+              <div class="empty-inline">No tracked areas yet.</div>
+            </div>
+          </div>
+
+          <!-- Bottom Insights -->
+          <div class="insights-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Top Opportunities</h2>
+                  <p class="card-sub">Highest-scoring companies across No Website, SaaS &amp; Automation</p>
+                </div>
+                <button class="link-btn" data-jump-segment="all">View all companies →</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table compact">
+                  <thead>
+                    <tr>
+                      <th>Company</th>
+                      <th>Website</th>
+                      <th>Scores</th>
+                      <th>Best Pitch Angle</th>
+                      <th class="num">Score</th>
+                    </tr>
+                  </thead>
+                  <tbody id="topOpportunitiesBody">
+                    <tr><td colspan="5" class="empty-cell">No companies scanned yet.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Coverage &amp; Breakdown</h2>
+                  <p class="card-sub">Website health and top scanned categories</p>
+                </div>
+              </div>
+              <div class="card-pad">
+                <div class="section-mini-title">Website Presence</div>
+                <div id="websiteBars" class="bar-list"></div>
+                <div class="section-mini-title" style="margin-top:20px;">Top Categories</div>
+                <div id="categoryBars" class="bar-list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: POTENTIAL VS NOT POTENTIAL CLIENTS -->
+        <section class="view" id="view-clients">
+          <!-- Command Runner Card -->
+          <div class="card cmd-card">
+            <div class="cmd-card-head">
+              <div>
+                <h2 class="card-title">Client Qualifier &amp; Command Bar</h2>
+                <p class="card-sub">Run a command to pull your exact Potential or Not Potential client list — supports slash commands &amp; plain English.</p>
+              </div>
+              <span class="muted-sm mono">CLI: <code>python3 clients.py potential</code></span>
+            </div>
+            <form class="cmd-form" id="clientsCmdForm">
+              <span class="cmd-prompt mono">&gt;_</span>
+              <input type="text" id="clientsCmdInput" class="cmd-input mono" autocomplete="off"
+                placeholder="/potential  ·  /potential in ahmedabad no-web  ·  /not-potential  ·  /export potential csv  ·  /help" />
+              <button type="submit" class="btn btn-primary btn-sm">Run</button>
+            </form>
+            <div class="cmd-chips" id="clientsCmdChips">
+              <button type="button" class="cmd-chip" data-run-cmd="/potential">/potential</button>
+              <button type="button" class="cmd-chip cmd-chip-ok" data-run-cmd="/potential high with-phone">/potential high with-phone</button>
+              <button type="button" class="cmd-chip" data-run-cmd="/potential no-web top 25">/potential no-web top 25</button>
+              <button type="button" class="cmd-chip" data-run-cmd="/potential saas">/potential saas</button>
+              <button type="button" class="cmd-chip" data-run-cmd="/potential auto">/potential auto</button>
+              <button type="button" class="cmd-chip cmd-chip-no" data-run-cmd="/not-potential">/not-potential</button>
+              <button type="button" class="cmd-chip" data-run-cmd="/compare">/compare</button>
+              <button type="button" class="cmd-chip" data-run-cmd="/export potential csv">/export potential csv</button>
+              <button type="button" class="cmd-chip" data-run-cmd="/help">/help</button>
+            </div>
+            <div class="cmd-result-box hidden" id="clientsCmdResult"></div>
+          </div>
+
+          <!-- 3 Summary KPI Cards -->
+          <div class="client-kpi-grid">
+            <div class="card ckpi ckpi-ok">
+              <div class="ckpi-top">
+                <span class="kpi-label">Potential Clients</span>
+                <span class="ckpi-pct mono" id="ckpiPotPct">0%</span>
+              </div>
+              <div class="ckpi-val" id="ckpiPotCount">0</div>
+              <div class="ckpi-sub" id="ckpiPotSub">0 Top Priority · 0 Qualified · 0 Needs Contact</div>
+              <div class="ckpi-bar"><i id="ckpiPotBar" style="width:0%"></i></div>
+              <div class="ckpi-foot muted-sm" id="ckpiPotNeeds">Avg intensity: —</div>
+            </div>
+
+            <div class="card ckpi ckpi-no">
+              <div class="ckpi-top">
+                <span class="kpi-label">Not Potential Clients</span>
+                <span class="ckpi-pct mono" id="ckpiNotPct">0%</span>
+              </div>
+              <div class="ckpi-val" id="ckpiNotCount">0</div>
+              <div class="excl-chip-row" id="ckpiExclRow"></div>
+            </div>
+
+            <div class="card ckpi ckpi-ready">
+              <div class="ckpi-top">
+                <span class="kpi-label">Pitch-Ready Now</span>
+                <button type="button" class="btn btn-primary btn-xs" id="quickPitchListBtn">Get List →</button>
+              </div>
+              <div class="ckpi-val" id="ckpiReadyCount">0</div>
+              <div class="ckpi-sub" id="ckpiReadySub">Potential + phone/email + HOT or weak site</div>
+              <div class="ckpi-foot muted-sm" id="ckpiReachableLine">0 with phone · 0 with email · 0 manual overrides</div>
+            </div>
+          </div>
+
+          <!-- Collapsible Rules Matrix -->
+          <details class="card rules-accordion">
+            <summary class="rules-summary">
+              <span>How MapScout decides <strong>Potential Client</strong> vs. <strong>Not Potential Client</strong></span>
+              <span class="muted-sm">Click to inspect rules · Override any company with ✓ / ✕ or <code>/mark #id</code></span>
+            </summary>
+            <div class="rules-grid">
+              <div class="rules-col rules-col-ok">
+                <div class="rules-col-title">✓ Qualified as Potential Client</div>
+                <ul class="rules-list" id="rulesPotList">
+                  <li>Missing, broken, social-only, or outdated website — or an active site with strong SaaS/automation gaps (60+).</li>
+                  <li>Independent local or mid-sized business (not a global franchise with an active corporate portal).</li>
+                  <li>Reachable via phone or email — or an established active business (15+ reviews) worth looking up.</li>
+                  <li>Open on Google Maps (not permanently closed or marked Ignored in CRM).</li>
+                  <li>Manually marked Potential by you always takes priority.</li>
+                </ul>
+              </div>
+              <div class="rules-col rules-col-no">
+                <div class="rules-col-title">✕ Filtered as Not Potential Client</div>
+                <ul class="rules-list" id="rulesNotList">
+                  <li>Already digitally ready: active website with no flagged SaaS or automation gaps.</li>
+                  <li>Active website with only a minor single gap and low urgency/traction (score &lt; 64 and &lt; 25 reviews).</li>
+                  <li>Major national/global chain or enterprise brand with an active site (e.g. Starbucks, Lakme, CBRE, Enrich).</li>
+                  <li>Residential apartment/housing building pin with no phone or email listed.</li>
+                  <li>Ghost listing (0 reviews &amp; no contact), or no contact with &lt; 15 reviews.</li>
+                  <li>Permanently closed, Ignored in CRM, or manually marked Not Potential by you.</li>
+                </ul>
+              </div>
+            </div>
+          </details>
+
+          <!-- Main Client List Card -->
+          <div class="card">
+            <div class="card-header clients-list-head">
+              <div class="tab-bar" id="clientFitTabs">
+                <button type="button" class="tab-btn active" data-fit-tab="potential">Potential <span class="tab-cnt tab-cnt-ok" id="tabPotCnt">0</span></button>
+                <button type="button" class="tab-btn" data-fit-tab="not_potential">Not Potential <span class="tab-cnt" id="tabNotCnt">0</span></button>
+                <button type="button" class="tab-btn" data-fit-tab="side_by_side">Side-by-Side</button>
+                <button type="button" class="tab-btn" data-fit-tab="all">All <span class="tab-cnt" id="tabAllCnt">0</span></button>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-secondary btn-xs" id="copyClientsListBtn">Copy List</button>
+                <button type="button" class="btn btn-secondary btn-xs" id="copyClientsWaBtn">Copy WhatsApp</button>
+                <button type="button" class="btn btn-secondary btn-xs" id="exportClientsCsvBtn">CSV</button>
+                <button type="button" class="btn btn-secondary btn-xs" id="exportClientsXlsxBtn">Excel .xlsx</button>
+              </div>
+            </div>
+            <div class="toolbar clients-toolbar">
+              <div class="toolbar-left">
+                <div class="search-box">
+                  <svg viewBox="0 0 18 18" fill="none"><circle cx="8" cy="8" r="5.25" stroke="currentColor" stroke-width="1.5"/><path d="M12 12l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  <input id="clientSearch" type="search" placeholder="Search company, country, city, area, offer..." />
+                </div>
+                <select id="clientFilterCountry" class="select-sm"><option value="">All countries</option></select>
+                <select id="clientFilterCity" class="select-sm"><option value="">All cities</option></select>
+                <select id="clientFilterArea" class="select-sm"><option value="">All areas</option></select>
+                <select id="clientFilterCategory" class="select-sm"><option value="">All categories</option></select>
+                <select id="clientFilterWeb" class="select-sm">
+                  <option value="">Any website</option>
+                  <option value="none">No website</option>
+                  <option value="broken">Broken</option>
+                  <option value="social_only">Social only</option>
+                  <option value="outdated">Outdated</option>
+                  <option value="any_weak">Any weak site</option>
+                  <option value="active">Active site</option>
+                </select>
+                <select id="clientFilterMinRev" class="select-sm">
+                  <option value="">Any reviews</option>
+                  <option value="10">10+ reviews</option>
+                  <option value="25">25+ reviews</option>
+                  <option value="50">50+ reviews</option>
+                  <option value="100">100+ reviews</option>
+                  <option value="250">250+ reviews</option>
+                </select>
+                <select id="clientFilterNeed" class="select-sm">
+                  <option value="">All work needs</option>
+                  <option value="no_website">No Website</option>
+                  <option value="weak_website">Weak Website</option>
+                  <option value="saas">Needs SaaS</option>
+                  <option value="automation">Needs Automation</option>
+                </select>
+                <select id="clientFilterContact" class="select-sm">
+                  <option value="">Any contact</option>
+                  <option value="reachable">Reachable (phone/email)</option>
+                  <option value="phone">Has Phone</option>
+                  <option value="email">Has Email</option>
+                  <option value="missing">No Contact</option>
+                </select>
+                <select id="clientFilterExcl" class="select-sm hidden">
+                  <option value="">All exclusion reasons</option>
+                  <option value="digital_ready">Already Digitally Ready</option>
+                  <option value="enterprise_chain">Major Chain / Enterprise</option>
+                  <option value="ghost_listing">Ghost Listing (0 rev)</option>
+                  <option value="no_contact_low_signal">No Contact &amp; Low Traction</option>
+                  <option value="no_contact_building">Residential Pin (No Contact)</option>
+                  <option value="low_urgency">Active Site · Low Urgency</option>
+                  <option value="manual_excluded">Marked Not Potential</option>
+                </select>
+                <select id="clientFilterSort" class="select-sm">
+                  <option value="fit">Sort: Fit Priority</option>
+                  <option value="intensity">Sort: Work Intensity</option>
+                  <option value="score">Sort: Overall Score</option>
+                  <option value="reviews">Sort: Most Reviews</option>
+                  <option value="newest">Sort: Newest</option>
+                </select>
+              </div>
+              <div class="toolbar-right">
+                <span class="muted-sm mono" id="clientsShowingLabel">0 shown</span>
+                <button type="button" class="btn btn-secondary btn-xs" id="clientsOpenAdvBtn">All Filters →</button>
+              </div>
+            </div>
+            <div class="clients-list-body" id="clientsListBody"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: PIPELINE (KANBAN) -->
+        <section class="view" id="view-pipeline">
+          <div class="crm-kpi-grid crm-kpi-5">
+            <div class="card crm-kpi">
+              <div class="kpi-label">Active Pipeline</div>
+              <div class="crm-kpi-val" id="pipeTotalVal">₹0</div>
+              <div class="muted-sm" id="pipeActiveCount">0 active deals</div>
+            </div>
+            <div class="card crm-kpi crm-kpi-cyan">
+              <div class="kpi-label">Weighted Forecast</div>
+              <div class="crm-kpi-val" id="pipeWeightedVal">₹0</div>
+              <div class="muted-sm">Probability adjusted</div>
+            </div>
+            <div class="card crm-kpi">
+              <div class="kpi-label">Qualified / Contacted</div>
+              <div class="crm-kpi-val" id="pipeWorkingCnt">0 / 0</div>
+              <div class="muted-sm">Active sales motion</div>
+            </div>
+            <div class="card crm-kpi crm-kpi-ok">
+              <div class="kpi-label">Won Revenue</div>
+              <div class="crm-kpi-val" id="pipeWonVal">₹0</div>
+              <div class="muted-sm" id="pipeWonCnt">0 closed won</div>
+            </div>
+            <div class="card crm-kpi crm-kpi-hot">
+              <div class="kpi-label">Due Follow-ups</div>
+              <div class="crm-kpi-val" id="pipeDueCnt">0</div>
+              <div class="muted-sm" id="pipeOverdueSub">Overdue + today</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="toolbar">
+              <div class="toolbar-left">
+                <div class="search-box">
+                  <svg viewBox="0 0 18 18" fill="none"><circle cx="8" cy="8" r="5.25" stroke="currentColor" stroke-width="1.5"/><path d="M12 12l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  <input id="pipeSearch" type="search" placeholder="Filter deals, area, tag..." />
+                </div>
+                <select id="pipeCityFilter" class="select-sm"><option value="">All cities</option></select>
+                <label class="checkbox-inline compact-chk"><input type="checkbox" id="pipePotentialOnly" checked /><span>Potential only</span></label>
+                <label class="checkbox-inline compact-chk"><input type="checkbox" id="pipeShowIgnored" /><span>Show ignored</span></label>
+              </div>
+              <div class="toolbar-right">
+                <button class="btn btn-secondary btn-sm" id="pipePromoteTopBtn" title="Move top 10 highest-fit new potential clients into Qualified">⚡ Promote Top 10</button>
+                <button class="btn btn-primary btn-sm" id="pipeAddLeadBtn">+ Add Company</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="kanban-board" id="kanbanBoard" aria-label="Sales pipeline board"></div>
+        </section>
+
+        <!-- VIEW 2: COMPANIES / LEADS -->
+        <section class="view" id="view-leads">
+          <div class="segment-strip" id="leadSegments">
+            <button class="seg-pill active" data-seg="all">All <span class="cnt" data-cnt="all">0</span></button>
+            <button class="seg-pill seg-pill-ok" data-seg="potential">Potential <span class="cnt" data-cnt="potential">0</span></button>
+            <button class="seg-pill" data-seg="not_potential">Not Potential <span class="cnt" data-cnt="not_potential">0</span></button>
+            <button class="seg-pill" data-seg="no_website">No Website <span class="cnt" data-cnt="no_website">0</span></button>
+            <button class="seg-pill" data-seg="social_broken">Social / Broken <span class="cnt" data-cnt="social_broken">0</span></button>
+            <button class="seg-pill" data-seg="needs_saas">Needs SaaS <span class="cnt" data-cnt="needs_saas">0</span></button>
+            <button class="seg-pill" data-seg="needs_automation">Needs Automation <span class="cnt" data-cnt="needs_automation">0</span></button>
+            <button class="seg-pill" data-seg="hot">HOT (76+) <span class="cnt" data-cnt="hot">0</span></button>
+            <button class="seg-pill" data-seg="new_today">New Today <span class="cnt" data-cnt="new_today">0</span></button>
+            <button class="seg-pill" data-seg="uncontacted">Uncontacted</button>
+          </div>
+
+          <div class="card">
+            <div class="toolbar">
+              <div class="toolbar-left">
+                <div class="search-box">
+                  <svg viewBox="0 0 18 18" fill="none"><circle cx="8" cy="8" r="5.25" stroke="currentColor" stroke-width="1.5"/><path d="M12 12l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  <input id="leadSearch" type="search" placeholder="Search company, country, city, area, phone..." />
+                </div>
+                <select id="filterCategory" class="select-sm"><option value="">All categories</option></select>
+                <select id="filterCountry" class="select-sm"><option value="">All countries</option></select>
+                <select id="filterCity" class="select-sm"><option value="">All cities</option></select>
+                <select id="filterArea" class="select-sm"><option value="">All areas</option></select>
+                <select id="filterStage" class="select-sm">
+                  <option value="">All stages</option>
+                  <option value="new">New</option>
+                  <option value="qualified">Qualified</option>
+                  <option value="contacted">Contacted</option>
+                  <option value="replied">Replied</option>
+                  <option value="won">Won</option>
+                  <option value="ignored">Ignored</option>
+                </select>
+                <select id="filterList" class="select-sm"><option value="">All lists</option></select>
+                <select id="filterTag" class="select-sm"><option value="">All tags</option></select>
+                <select id="filterSort" class="select-sm">
+                  <option value="score">Sort: Overall Score</option>
+                  <option value="fit">Sort: Client Fit</option>
+                  <option value="intensity">Sort: Work Intensity</option>
+                  <option value="value">Sort: Deal Value</option>
+                  <option value="newest">Sort: Newest First</option>
+                  <option value="saas">Sort: SaaS Need</option>
+                  <option value="automation">Sort: Automation Need</option>
+                  <option value="reviews">Sort: Most Reviews</option>
+                  <option value="rating_high">Sort: Highest Rating</option>
+                  <option value="rating_low">Sort: Lowest Rating</option>
+                  <option value="followup">Sort: Next Follow-up</option>
+                  <option value="name_asc">Sort: Name A–Z</option>
+                </select>
+                <button type="button" class="btn btn-secondary btn-xs" id="toggleAdvFiltersBtn" title="Open all advanced filters">
+                  <svg viewBox="0 0 18 18" fill="none" width="13" height="13"><path d="M2.5 4h13M5 9h8M7.5 14h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                  <span>All Filters</span>
+                  <span class="adv-cnt hidden" id="advFilterCount">0</span>
+                </button>
+              </div>
+              <div class="toolbar-right">
+                <span class="muted-sm mono" id="leadsShowingLabel">0 shown</span>
+                <button class="btn btn-secondary btn-xs" id="leadsByLocBtn" title="Browse companies in a Country → City → Area tree">By Country / Area</button>
+                <button class="btn btn-secondary btn-xs" id="leadsOrganizeBtn" title="Group these filtered leads by niche & filter">Organize →</button>
+                <button class="btn btn-primary btn-xs" id="leadsAddBtn">+ Add</button>
+                <button class="btn btn-secondary btn-xs" id="leadsImportBtn">Import CSV</button>
+                <button class="btn btn-secondary btn-xs" id="exportCsvBtn">CSV</button>
+                <button class="btn btn-secondary btn-xs" id="exportXlsxBtn">Excel</button>
+                <button class="btn btn-secondary btn-xs" id="exportJsonBtn">JSON</button>
+                <button class="btn btn-danger btn-xs" id="leadsResetBtn" title="Delete all data and start fresh">Reset All</button>
+              </div>
+            </div>
+
+            <!-- Active Filter Chips Strip -->
+            <div class="loc-strip hidden" id="leadsCountryStrip"></div>
+            <div class="af-chips-bar hidden" id="activeFilterChips"></div>
+
+            <!-- Collapsible Advanced Multi-Facet Filter Panel -->
+            <div class="adv-filter-panel hidden" id="advFilterPanel">
+              <div class="af-presets-row" id="smartPresetsRow"></div>
+              <div class="af-presets-row af-saved-row hidden" id="savedFiltersRow"></div>
+
+              <div class="af-grid">
+                <div class="af-group">
+                  <div class="af-group-title">Qualification &amp; Priority</div>
+                  <div class="af-row-2">
+                    <label class="af-field"><span>Client Fit</span>
+                      <select data-af="fit">
+                        <option value="">Any</option>
+                        <option value="potential">Potential Client</option>
+                        <option value="not_potential">Not Potential</option>
+                      </select>
+                    </label>
+                    <label class="af-field"><span>Fit Grade</span>
+                      <select data-af="grade">
+                        <option value="">Any</option>
+                        <option value="high">Top Priority (High)</option>
+                        <option value="good">Good Fit</option>
+                        <option value="lookup">Lookup Needed</option>
+                        <option value="not_fit">Not Fit</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div class="af-row-2">
+                    <label class="af-field"><span>Priority Tier</span>
+                      <select data-af="tier">
+                        <option value="">Any</option>
+                        <option value="HOT">HOT (76+)</option>
+                        <option value="WARM">WARM (54–75)</option>
+                        <option value="WATCH">WATCH (&lt;54)</option>
+                      </select>
+                    </label>
+                    <label class="af-field"><span>Fit Source</span>
+                      <select data-af="fitSource">
+                        <option value="">Any</option>
+                        <option value="auto">Automatic</option>
+                        <option value="manual">Manual override</option>
+                      </select>
+                    </label>
+                  </div>
+                  <label class="af-field"><span>Exclusion Reason (Not Fit)</span>
+                    <select data-af="exclusion">
+                      <option value="">Any</option>
+                      <option value="digital_ready">Already Digitally Ready</option>
+                      <option value="enterprise_chain">Major Chain / Enterprise</option>
+                      <option value="ghost_listing">Ghost Listing (0 rev)</option>
+                      <option value="no_contact_low_signal">No Contact &amp; Low Traction</option>
+                      <option value="no_contact_building">Residential Pin (No Contact)</option>
+                      <option value="low_urgency">Active Site · Low Urgency</option>
+                      <option value="manual_excluded">Marked Not Potential</option>
+                    </select>
+                  </label>
+                </div>
+
+                <div class="af-group">
+                  <div class="af-group-title">Location, Industry &amp; Origin</div>
+                  <div class="af-row-2">
+                    <label class="af-field"><span>Industry / Vertical</span><select data-af="vertical"><option value="">All industries</option></select></label>
+                    <label class="af-field"><span>Area / Neighborhood</span><select data-af="neighborhood"><option value="">All areas</option></select></label>
+                  </div>
+                  <div class="af-row-3">
+                    <label class="af-field"><span>Quick Pack</span><select data-af="quickPack"><option value="">All quick packs</option></select></label>
+                    <label class="af-field"><span>Scan Run</span><select data-af="runId"><option value="">All scan runs</option></select></label>
+                    <label class="af-field"><span>Source</span><select data-af="source"><option value="">All sources</option></select></label>
+                  </div>
+                  <label class="af-field"><span>Exclude Keywords (comma-separated)</span>
+                    <input type="text" data-af="excludeQ" placeholder="e.g. hospital, hostel, pvt ltd, chain" />
+                  </label>
+                </div>
+
+                <div class="af-group">
+                  <div class="af-group-title">Website &amp; Tech Gaps</div>
+                  <div class="af-row-2">
+                    <label class="af-field"><span>Website Status</span>
+                      <select data-af="websiteStatus">
+                        <option value="">Any</option>
+                        <option value="none">No Website</option>
+                        <option value="broken">Broken Site</option>
+                        <option value="social_only">Social Only</option>
+                        <option value="outdated">Outdated Site</option>
+                        <option value="broken_outdated">Broken or Outdated</option>
+                        <option value="any_weak">Any Weak (No/Broken/Social/Old)</option>
+                        <option value="active">Active Site</option>
+                        <option value="has_site">Has Any Website</option>
+                      </select>
+                    </label>
+                    <label class="af-field"><span>Work Need</span>
+                      <select data-af="workNeed">
+                        <option value="">Any</option>
+                        <option value="website">Needs Website</option>
+                        <option value="saas">Needs SaaS (60+)</option>
+                        <option value="automation">Needs Automation (60+)</option>
+                        <option value="both_sa">Both SaaS + Automation</option>
+                        <option value="all_three">Full Stack (Web + SaaS + Auto)</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div class="af-row-2">
+                    <label class="af-field"><span>Specific Missing Feature</span>
+                      <select data-af="techGap">
+                        <option value="">Any</option>
+                        <option value="no_booking">No Online Booking</option>
+                        <option value="no_chat">No Chat / AI Widget</option>
+                        <option value="no_whatsapp">No WhatsApp Link</option>
+                        <option value="no_form">No Contact Form</option>
+                        <option value="no_ssl">No SSL / HTTPS</option>
+                        <option value="not_mobile">Not Mobile-Friendly</option>
+                        <option value="no_analytics">No Analytics</option>
+                        <option value="no_crm">No CRM / Marketing</option>
+                        <option value="slow_site">Slow Site (≥ 3s load)</option>
+                        <option value="unclaimed">Unclaimed Google Listing</option>
+                        <option value="review_pain">Has Negative Review Pain</option>
+                      </select>
+                    </label>
+                    <label class="af-field"><span>CMS / Platform</span><select data-af="cms"><option value="">Any CMS / tech</option></select></label>
+                  </div>
+                </div>
+
+                <div class="af-group">
+                  <div class="af-group-title">Contactability &amp; Social</div>
+                  <div class="af-row-2">
+                    <label class="af-field"><span>Phone</span>
+                      <select data-af="hasPhone"><option value="">Any</option><option value="yes">Has Phone</option><option value="no">No Phone</option></select>
+                    </label>
+                    <label class="af-field"><span>Email</span>
+                      <select data-af="hasEmail"><option value="">Any</option><option value="yes">Has Email</option><option value="no">No Email</option></select>
+                    </label>
+                  </div>
+                  <div class="af-row-2">
+                    <label class="af-field"><span>Reachable</span>
+                      <select data-af="reachable"><option value="">Any</option><option value="any">Phone or Email</option><option value="both">Both Phone &amp; Email</option><option value="none">No Contact</option></select>
+                    </label>
+                    <label class="af-field"><span>Social Profile</span>
+                      <select data-af="social"><option value="">Any</option><option value="any">Any Social</option><option value="instagram">Instagram</option><option value="facebook">Facebook</option><option value="linkedin">LinkedIn</option></select>
+                    </label>
+                  </div>
+                  <label class="af-field"><span>Decision Maker Saved</span>
+                    <select data-af="hasDM"><option value="">Any</option><option value="yes">Yes</option><option value="no">No</option></select>
+                  </label>
+                </div>
+
+                <div class="af-group">
+                  <div class="af-group-title">Scores, Ratings &amp; Value</div>
+                  <div class="af-row-2">
+                    <div class="af-field"><span>Overall Score</span><div class="af-range"><input type="number" data-af="scoreMin" placeholder="Min" min="0" max="100" /><input type="number" data-af="scoreMax" placeholder="Max" min="0" max="100" /></div></div>
+                    <div class="af-field"><span>Fit Score</span><div class="af-range"><input type="number" data-af="fitMin" placeholder="Min" min="0" max="100" /><input type="number" data-af="fitMax" placeholder="Max" min="0" max="100" /></div></div>
+                  </div>
+                  <div class="af-row-2">
+                    <div class="af-field"><span>Google Rating (★)</span><div class="af-range"><input type="number" data-af="ratingMin" placeholder="0" min="0" max="5" step="0.1" /><input type="number" data-af="ratingMax" placeholder="5" min="0" max="5" step="0.1" /></div></div>
+                    <div class="af-field"><span>Reviews Count</span><div class="af-range"><input type="number" data-af="reviewsMin" placeholder="Min" min="0" /><input type="number" data-af="reviewsMax" placeholder="Max" min="0" /></div></div>
+                  </div>
+                  <div class="af-row-3">
+                    <div class="af-field"><span>SaaS</span><div class="af-range"><input type="number" data-af="saasMin" placeholder="0" min="0" max="100" /><input type="number" data-af="saasMax" placeholder="100" min="0" max="100" /></div></div>
+                    <div class="af-field"><span>Auto</span><div class="af-range"><input type="number" data-af="autoMin" placeholder="0" min="0" max="100" /><input type="number" data-af="autoMax" placeholder="100" min="0" max="100" /></div></div>
+                    <div class="af-field"><span>Est. Value</span><div class="af-range"><input type="number" data-af="valMin" placeholder="Min" min="0" /><input type="number" data-af="valMax" placeholder="Max" min="0" /></div></div>
+                  </div>
+                </div>
+
+                <div class="af-group">
+                  <div class="af-group-title">CRM Status &amp; Dates</div>
+                  <div class="af-row-2">
+                    <label class="af-field"><span>Follow-up</span>
+                      <select data-af="followup">
+                        <option value="">Any</option>
+                        <option value="due">Overdue or Today</option>
+                        <option value="overdue">Overdue Only</option>
+                        <option value="today">Due Today</option>
+                        <option value="has">Has Follow-up</option>
+                        <option value="none">No Follow-up</option>
+                      </select>
+                    </label>
+                    <label class="af-field"><span>Outreach Sent</span>
+                      <select data-af="contacted"><option value="">Any</option><option value="never">Never Contacted</option><option value="yes">Contacted (1+)</option></select>
+                    </label>
+                  </div>
+                  <div class="af-row-2">
+                    <label class="af-field"><span>Notes</span>
+                      <select data-af="hasNotes"><option value="">Any</option><option value="yes">Has Notes</option><option value="no">No Notes</option></select>
+                    </label>
+                    <div class="af-field"><span></span></div>
+                  </div>
+                  <div class="af-row-2">
+                    <label class="af-field"><span>Found From</span><input type="date" data-af="dateFrom" /></label>
+                    <label class="af-field"><span>Found To</span><input type="date" data-af="dateTo" /></label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="af-footer">
+                <span class="muted-sm mono" id="advMatchSummary">Matches 0 of 0 companies</span>
+                <div class="btn-row" style="flex-wrap:wrap;">
+                  <button type="button" class="btn btn-secondary btn-xs" id="afShowRadarBtn">📍 Show on Radar</button>
+                  <button type="button" class="btn btn-secondary btn-xs" id="afSaveFilterBtn">Save Filter</button>
+                  <button type="button" class="btn btn-secondary btn-xs" id="afSaveListBtn">Save to List</button>
+                  <button type="button" class="btn btn-secondary btn-xs" id="afSendOutreachBtn">Send to Outreach</button>
+                  <button type="button" class="btn btn-secondary btn-xs" id="afExportCsvBtn">Export CSV</button>
+                  <button type="button" class="btn btn-secondary btn-xs" id="afExportXlsxBtn">Export Excel</button>
+                  <button type="button" class="btn btn-danger btn-xs" id="afResetBtn">Reset Filters</button>
+                </div>
+              </div>
+            </div>
+            <div class="table-wrap full-table">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th class="col-check"><input type="checkbox" id="leadsSelectAll" aria-label="Select visible companies" /></th>
+                    <th style="width:23%;">Company</th>
+                    <th style="width:12%;">Website</th>
+                    <th style="width:9%;">Rating</th>
+                    <th style="width:15%;">SaaS / Auto</th>
+                    <th style="width:11%;">Est. Value</th>
+                    <th style="width:13%;">Contact</th>
+                    <th style="width:9%;">Stage</th>
+                    <th class="num" style="width:5%;">Score</th>
+                  </tr>
+                </thead>
+                <tbody id="leadsTableBody">
+                  <tr><td colspan="9" class="empty-cell">Loading companies...</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-pagination" id="leadsPagination"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: FOLLOW-UPS & TASKS -->
+        <!-- VIEW: LEAD ORGANIZER -->
+        <section class="view" id="view-organizer">
+          <div class="view-head-row">
+            <div>
+              <h2 class="section-title">Lead Organizer</h2>
+              <p class="card-sub">Organize and find all companies by country, city, area, niche, or any filter — synced with Companies.</p>
+            </div>
+            <div class="btn-row" style="flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-xs" id="orgAutoListsBtn" title="Create or update one Saved List per group">Auto-Save Lists</button>
+              <button type="button" class="btn btn-secondary btn-xs" id="orgExportCsvBtn">Export CSV</button>
+              <button type="button" class="btn btn-primary btn-xs" id="orgExportXlsxBtn" title="Multi-sheet Excel workbook: Summary + 1 tab per group">Export Excel (Tabs)</button>
+            </div>
+          </div>
+
+          <div class="crm-kpi-grid crm-kpi-4">
+            <div class="card crm-kpi">
+              <div class="kpi-label">Organized Leads</div>
+              <div class="crm-kpi-val" id="orgKpiLeads">0</div>
+              <div class="muted-sm" id="orgKpiLeadsSub">of 0 total tracked</div>
+            </div>
+            <div class="card crm-kpi crm-kpi-cyan">
+              <div class="kpi-label" id="orgKpiGroupsLabel">Groups / Folders</div>
+              <div class="crm-kpi-val" id="orgKpiGroups">0</div>
+              <div class="muted-sm" id="orgKpiGroupsSub">grouped by Niche</div>
+            </div>
+            <div class="card crm-kpi crm-kpi-ok">
+              <div class="kpi-label">Potential Clients</div>
+              <div class="crm-kpi-val" id="orgKpiPot">0</div>
+              <div class="muted-sm" id="orgKpiPotSub">0 no website · 0 HOT</div>
+            </div>
+            <div class="card crm-kpi crm-kpi-warn">
+              <div class="kpi-label">Est. Value</div>
+              <div class="crm-kpi-val" id="orgKpiVal">₹0</div>
+              <div class="muted-sm" id="orgKpiValSub">no active groups</div>
+            </div>
+          </div>
+
+          <div class="card org-controls-card">
+            <div class="org-recipes-row" id="orgRecipesRow"></div>
+
+            <div class="org-axis-bar">
+              <label class="org-ctl" id="orgGroupByWrap"><span>Group by</span>
+                <select id="orgGroupBy" class="select-sm">
+                  <option value="niche">Niche (Search Term)</option>
+                  <option value="country">Country</option>
+                  <option value="pack">Quick Pack</option>
+                  <option value="category">Google Category</option>
+                  <option value="vertical">Industry / Vertical</option>
+                  <option value="area">Area / Neighborhood</option>
+                  <option value="city">City</option>
+                  <option value="website">Website Status</option>
+                  <option value="fit">Client Fit</option>
+                  <option value="tier">Priority Tier</option>
+                  <option value="stage">Pipeline Stage</option>
+                  <option value="need">Work Need</option>
+                  <option value="contact">Contactability</option>
+                  <option value="run">Scan Run</option>
+                  <option value="list">Saved List</option>
+                </select>
+              </label>
+              <label class="org-ctl" id="orgSubGroupByWrap"><span>Then split by</span>
+                <select id="orgSubGroupBy" class="select-sm">
+                  <option value="">None (1 level)</option>
+                  <option value="country">Country</option>
+                  <option value="website">Website Status</option>
+                  <option value="fit">Client Fit</option>
+                  <option value="tier">Priority Tier</option>
+                  <option value="stage">Pipeline Stage</option>
+                  <option value="need">Work Need</option>
+                  <option value="contact">Contactability</option>
+                  <option value="area">Area / Neighborhood</option>
+                  <option value="city">City</option>
+                  <option value="niche">Niche</option>
+                  <option value="category">Google Category</option>
+                </select>
+              </label>
+              <label class="org-ctl"><span>Sort groups</span>
+                <select id="orgGroupSort" class="select-sm">
+                  <option value="count">Most Leads</option>
+                  <option value="potential">Most Potential</option>
+                  <option value="no_web">Most No-Website</option>
+                  <option value="hot">Most HOT</option>
+                  <option value="avg_score">Highest Avg Score</option>
+                  <option value="value">Highest Est. Value</option>
+                  <option value="name_asc">Name A–Z</option>
+                </select>
+              </label>
+              <label class="org-ctl"><span>Sort leads</span>
+                <select id="orgLeadSort" class="select-sm">
+                  <option value="score">Overall Score</option>
+                  <option value="fit">Client Fit</option>
+                  <option value="value">Deal Value</option>
+                  <option value="reviews">Most Reviews</option>
+                  <option value="rating_high">Highest Rating</option>
+                  <option value="rating_low">Lowest Rating</option>
+                  <option value="newest">Newest First</option>
+                  <option value="name_asc">Name A–Z</option>
+                </select>
+              </label>
+              <div class="org-ctl-right">
+                <div class="tab-bar org-layout-tabs">
+                  <button type="button" class="tab-btn active" data-org-layout="folders">Folders</button>
+                  <button type="button" class="tab-btn" data-org-layout="board">Board</button>
+                  <button type="button" class="tab-btn" data-org-layout="tree" title="3-level Country → City → Area explorer">Locations</button>
+                </div>
+                <button type="button" class="btn btn-secondary btn-xs" id="orgExpandAllBtn">Expand All</button>
+                <button type="button" class="btn btn-secondary btn-xs" id="orgCollapseAllBtn">Collapse All</button>
+              </div>
+            </div>
+
+            <div class="org-filter-bar">
+              <input type="search" id="orgSearch" class="org-search-input" placeholder="Search company, country, city, area, phone…" />
+              <select id="orgPack" class="select-sm"><option value="">All quick packs</option></select>
+              <select id="orgNiche" class="select-sm"><option value="">All niches</option></select>
+              <select id="orgCountry" class="select-sm"><option value="">All countries</option></select>
+              <select id="orgCity" class="select-sm"><option value="">All cities</option></select>
+              <select id="orgArea" class="select-sm"><option value="">All areas</option></select>
+              <select id="orgFit" class="select-sm">
+                <option value="">Any fit</option>
+                <option value="potential">Potential Client</option>
+                <option value="not_potential">Not Potential</option>
+              </select>
+              <select id="orgWeb" class="select-sm">
+                <option value="">Any website</option>
+                <option value="none">No Website</option>
+                <option value="broken">Broken</option>
+                <option value="social_only">Social Only</option>
+                <option value="outdated">Outdated</option>
+                <option value="any_weak">Any Weak</option>
+                <option value="active">Active Site</option>
+              </select>
+              <select id="orgNeed" class="select-sm">
+                <option value="">Any need</option>
+                <option value="website">Needs Website</option>
+                <option value="saas">Needs SaaS</option>
+                <option value="automation">Needs Automation</option>
+                <option value="both_sa">SaaS + Auto</option>
+                <option value="all_three">Full Stack</option>
+              </select>
+              <select id="orgTier" class="select-sm">
+                <option value="">Any tier</option>
+                <option value="HOT">HOT (76+)</option>
+                <option value="WARM">WARM</option>
+                <option value="WATCH">WATCH</option>
+              </select>
+              <select id="orgStage" class="select-sm">
+                <option value="">Any stage</option>
+                <option value="new">New</option>
+                <option value="qualified">Qualified</option>
+                <option value="contacted">Contacted</option>
+                <option value="replied">Replied</option>
+                <option value="won">Won</option>
+                <option value="ignored">Ignored</option>
+              </select>
+              <select id="orgContact" class="select-sm">
+                <option value="">Any contact</option>
+                <option value="phone">Has Phone</option>
+                <option value="email">Has Email</option>
+                <option value="any">Phone or Email</option>
+                <option value="uncontacted">Never Contacted</option>
+              </select>
+              <select id="orgMinRat" class="select-sm">
+                <option value="">Any ★</option>
+                <option value="3.5">3.5★+</option>
+                <option value="4">4.0★+</option>
+                <option value="4.5">4.5★+</option>
+              </select>
+              <select id="orgMinRev" class="select-sm">
+                <option value="">Any reviews</option>
+                <option value="10">10+ rev</option>
+                <option value="25">25+ rev</option>
+                <option value="50">50+ rev</option>
+                <option value="100">100+ rev</option>
+              </select>
+              <select id="orgSavedFilter" class="select-sm"><option value="">Saved filters…</option></select>
+              <button type="button" class="btn btn-secondary btn-xs" id="orgOpenAllFiltersBtn" title="Open all 30+ filters in Companies">All Filters ↗</button>
+            </div>
+
+            <div class="af-chips-bar hidden" id="orgActiveChips"></div>
+          </div>
+
+          <div class="org-index-bar hidden" id="orgIndexBar"></div>
+          <div id="orgContent"></div>
+        </section>
+
+        <section class="view" id="view-tasks">
+          <div class="crm-kpi-grid crm-kpi-4">
+            <div class="card crm-kpi crm-kpi-hot">
+              <div class="kpi-label">Overdue</div>
+              <div class="crm-kpi-val" id="taskKpiOverdue">0</div>
+              <div class="muted-sm">Needs immediate attention</div>
+            </div>
+            <div class="card crm-kpi crm-kpi-warn">
+              <div class="kpi-label">Due Today</div>
+              <div class="crm-kpi-val" id="taskKpiToday">0</div>
+              <div class="muted-sm">Scheduled for today</div>
+            </div>
+            <div class="card crm-kpi crm-kpi-cyan">
+              <div class="kpi-label">Upcoming</div>
+              <div class="crm-kpi-val" id="taskKpiUpcoming">0</div>
+              <div class="muted-sm">Planned follow-ups</div>
+            </div>
+            <div class="card crm-kpi crm-kpi-ok">
+              <div class="kpi-label">Completed</div>
+              <div class="crm-kpi-val" id="taskKpiDone">0</div>
+              <div class="muted-sm">Logged &amp; closed</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Quick-Add Follow-up Task</h3>
+              <span class="muted-sm">Syncs automatically to company drawer &amp; pipeline</span>
+            </div>
+            <form id="quickTaskForm" class="card-pad task-quick-form">
+              <input type="text" id="qtLeadInput" list="qtLeadOptions" placeholder="Company name or #ID..." required autocomplete="off" />
+              <datalist id="qtLeadOptions"></datalist>
+              <input type="text" id="qtTitle" placeholder="Task (e.g. Send 1-page website mockup on WhatsApp)" required />
+              <select id="qtKind" class="select-sm">
+                <option value="whatsapp">WhatsApp</option>
+                <option value="call">Call</option>
+                <option value="email">Email</option>
+                <option value="demo">Demo</option>
+                <option value="proposal">Proposal</option>
+                <option value="audit">Audit</option>
+                <option value="followup">Follow-up</option>
+              </select>
+              <select id="qtPriority" class="select-sm">
+                <option value="normal">Normal</option>
+                <option value="high">High priority</option>
+                <option value="low">Low</option>
+              </select>
+              <input type="date" id="qtDue" required />
+              <button type="submit" class="btn btn-primary btn-sm">+ Add Task</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header clients-list-head">
+              <div class="tab-bar" id="taskFilterTabs">
+                <button type="button" class="tab-btn active" data-tfilter="due">Overdue &amp; Today <span class="tab-cnt" id="tTabDue">0</span></button>
+                <button type="button" class="tab-btn" data-tfilter="open">All Open <span class="tab-cnt" id="tTabOpen">0</span></button>
+                <button type="button" class="tab-btn" data-tfilter="upcoming">Upcoming <span class="tab-cnt" id="tTabUp">0</span></button>
+                <button type="button" class="tab-btn" data-tfilter="done">Completed <span class="tab-cnt" id="tTabDone">0</span></button>
+              </div>
+              <div class="btn-row">
+                <select id="taskKindFilter" class="select-sm">
+                  <option value="">All types</option>
+                  <option value="whatsapp">WhatsApp</option>
+                  <option value="call">Call</option>
+                  <option value="email">Email</option>
+                  <option value="demo">Demo</option>
+                  <option value="proposal">Proposal</option>
+                  <option value="followup">Follow-up</option>
+                </select>
+                <select id="taskPrioFilter" class="select-sm">
+                  <option value="">All priorities</option>
+                  <option value="high">High</option>
+                  <option value="normal">Normal</option>
+                  <option value="low">Low</option>
+                </select>
+              </div>
+            </div>
+            <div class="task-list" id="taskListBody"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: OUTREACH HUB -->
+        <section class="view" id="view-outreach">
+          <div class="card">
+            <div class="card-header clients-list-head">
+              <div class="tab-bar" id="outreachSubTabs">
+                <button type="button" class="tab-btn active" data-otab="queue">⚡ Power Queue <span class="tab-cnt tab-cnt-ok" id="oQueueCount">0</span></button>
+                <button type="button" class="tab-btn" data-otab="templates">Templates <span class="tab-cnt" id="oTplCount">6</span></button>
+                <button type="button" class="tab-btn" data-otab="history">Sent History <span class="tab-cnt" id="oHistCount">0</span></button>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="btnNewTemplate">+ New Template</button>
+            </div>
+          </div>
+
+          <div id="outreachPaneQueue" class="outreach-grid">
+            <div class="card outreach-rail">
+              <div class="outreach-rail-head">
+                <select id="oqPreset" class="select-sm" style="width:100%;">
+                  <option value="pitch_ready">Pitch-Ready Potential</option>
+                  <option value="no_website">No Website (Potential)</option>
+                  <option value="weak_website">Weak / Broken Site</option>
+                  <option value="saas">Needs SaaS</option>
+                  <option value="automation">Needs Automation</option>
+                  <option value="qualified">Qualified Stage</option>
+                  <option value="uncontacted">All Uncontacted Potential</option>
+                </select>
+                <div class="form-row-2" style="gap:6px;margin-top:6px;">
+                  <select id="oqCity" class="select-sm"><option value="">All cities</option></select>
+                  <select id="oqList" class="select-sm"><option value="">All lists</option></select>
+                </div>
+                <input type="search" id="oqSearch" placeholder="Filter queue..." style="margin-top:6px;width:100%;" />
+                <div class="oq-meta"><span class="mono" id="oqProgress">0 / 0</span><span id="oqSentSession" class="muted-sm">0 sent this session</span></div>
+              </div>
+              <div class="oq-list" id="oqListItems"></div>
+            </div>
+
+            <div class="card outreach-composer" id="oqComposer">
+              <div class="empty-cell">Select a company from the queue to compose &amp; log outreach.</div>
+            </div>
+          </div>
+
+          <div id="outreachPaneTemplates" class="hidden form-stack">
+            <div class="token-bar card">
+              <span class="muted-sm">Variables:</span>
+              <code>{{company}}</code><code>{{category}}</code><code>{{area}}</code><code>{{city}}</code><code>{{rating}}</code><code>{{reviews}}</code><code>{{offer}}</code><code>{{phone}}</code><code>{{website_status}}</code><code>{{fit_summary}}</code><code>{{sender_name}}</code><code>{{sender_company}}</code>
+            </div>
+            <div class="tpl-grid" id="tplGrid"></div>
+          </div>
+
+          <div id="outreachPaneHistory" class="card hidden">
+            <div class="card-header">
+              <h3 class="card-title">Logged Outreach Touchpoints</h3>
+              <button type="button" class="btn btn-secondary btn-xs" id="refreshOutreachHistBtn">Refresh</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Time</th><th>Company</th><th>Channel</th><th>Outcome</th><th>Message / Note</th></tr>
+                </thead>
+                <tbody id="outreachHistBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: AUTOMATION HUB -->
+        <section class="view" id="view-automations">
+          <div class="card">
+            <div class="card-header clients-list-head">
+              <div class="tab-bar" id="autoSubTabs">
+                <button type="button" class="tab-btn active" data-atab="campaigns">✉️ Campaigns</button>
+                <button type="button" class="tab-btn" data-atab="sequences">🔁 Sequences</button>
+                <button type="button" class="tab-btn" data-atab="rules">⚙️ Auto-Rules</button>
+                <button type="button" class="tab-btn" data-atab="outbox">📤 Outbox <span class="tab-cnt" id="autoOutboxCount">0</span></button>
+              </div>
+              <div class="auto-head-right">
+                <span class="pill pill-sm" id="autoSmtpPill">SMTP: …</span>
+                <span class="pill pill-sm" id="autoSendPill">Auto-send: …</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnAutoTick">▶ Run Engine Now</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- CAMPAIGNS PANE -->
+          <div id="autoPaneCampaigns" class="form-stack">
+            <div class="crm-kpi-grid crm-kpi-4" id="autoKpis">
+              <div class="card crm-kpi"><div class="kpi-label">Outbox Drafts</div><div class="crm-kpi-val" id="autoKpiDrafts">0</div></div>
+              <div class="card crm-kpi"><div class="kpi-label">Queued to Send</div><div class="crm-kpi-val" id="autoKpiQueued">0</div></div>
+              <div class="card crm-kpi"><div class="kpi-label">Sent (total)</div><div class="crm-kpi-val" id="autoKpiSent">0</div></div>
+              <div class="card crm-kpi"><div class="kpi-label">Sent Last Hour</div><div class="crm-kpi-val" id="autoKpiRate">0</div></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">New Email Campaign</h3>
+                <button type="button" class="btn btn-secondary btn-xs" id="btnToggleCampaignForm">Hide / Show</button>
+              </div>
+              <div class="form-stack" id="campaignForm">
+                <div class="token-bar">
+                  <span class="muted-sm">Variables:</span>
+                  <code>{{company}}</code><code>{{category}}</code><code>{{area}}</code><code>{{city}}</code><code>{{rating}}</code><code>{{reviews}}</code><code>{{offer}}</code><code>{{phone}}</code><code>{{website_status}}</code><code>{{fit_summary}}</code><code>{{score}}</code><code>{{sender_name}}</code><code>{{sender_company}}</code>
+                </div>
+                <div class="form-row-2">
+                  <label class="form-field"><span>Campaign name</span>
+                    <input type="text" id="acName" placeholder="e.g. Ahmedabad clinics — intro wave" />
+                  </label>
+                  <label class="form-field"><span>Template</span>
+                    <select id="acTemplate"></select>
+                  </label>
+                </div>
+                <div class="form-row-2">
+                  <label class="form-field"><span>Audience preset</span>
+                    <select id="acPreset"></select>
+                  </label>
+                  <label class="form-field"><span>City filter (optional)</span>
+                    <input type="text" id="acCity" placeholder="e.g. Ahmedabad" />
+                  </label>
+                </div>
+                <div class="form-row-2">
+                  <label class="form-field"><span>Subject override (optional)</span>
+                    <input type="text" id="acSubject" placeholder="Leave empty to use template subject" />
+                  </label>
+                  <label class="form-field"><span>Send mode</span>
+                    <select id="acMode">
+                      <option value="draft">Draft only — I review &amp; send manually</option>
+                      <option value="auto">Auto-send when enabled globally</option>
+                    </select>
+                  </label>
+                </div>
+                <label class="form-field"><span>Body override (optional)</span>
+                  <textarea id="acBody" rows="5" placeholder="Leave empty to use template body"></textarea>
+                </label>
+                <div class="form-actions">
+                  <button type="button" class="btn btn-primary" id="btnCreateCampaign">Create Campaign</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Campaigns</h3>
+                <button type="button" class="btn btn-secondary btn-xs" id="btnRefreshCampaigns">Refresh</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Campaign</th><th>Audience</th><th>Mode</th><th>Status</th><th>Drafts</th><th>Queued</th><th>Sent</th><th>Actions</th></tr></thead>
+                  <tbody id="campaignsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- SEQUENCES PANE -->
+          <div id="autoPaneSequences" class="form-stack hidden">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">New Drip Sequence</h3>
+                <button type="button" class="btn btn-secondary btn-xs" id="btnToggleSeqForm">Hide / Show</button>
+              </div>
+              <div class="form-stack" id="seqForm">
+                <div class="form-row-2">
+                  <label class="form-field"><span>Sequence name</span>
+                    <input type="text" id="asName" placeholder="e.g. 3-step clinic intro" />
+                  </label>
+                  <label class="form-field"><span>Description</span>
+                    <input type="text" id="asDesc" placeholder="What is this drip about?" />
+                  </label>
+                </div>
+                <div id="asSteps"></div>
+                <div class="form-actions">
+                  <button type="button" class="btn btn-secondary btn-xs" id="btnAddStep">+ Add step</button>
+                  <button type="button" class="btn btn-primary" id="btnCreateSequence">Create Sequence</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Sequences</h3>
+                <button type="button" class="btn btn-secondary btn-xs" id="btnRefreshSeqs">Refresh</button>
+              </div>
+              <div class="tpl-grid" id="seqGrid"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Enroll Leads</h3>
+              </div>
+              <div class="form-stack">
+                <div class="form-row-2">
+                  <label class="form-field"><span>Sequence</span>
+                    <select id="enrollSeq"></select>
+                  </label>
+                  <label class="form-field"><span>From audience preset</span>
+                    <select id="enrollPreset"></select>
+                  </label>
+                </div>
+                <label class="form-field"><span>…or specific lead IDs (comma separated)</span>
+                  <input type="text" id="enrollIds" placeholder="e.g. 715, 714, 713" />
+                </label>
+                <div class="form-actions">
+                  <button type="button" class="btn btn-primary" id="btnEnroll">Enroll Leads</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Active Enrollments</h3>
+                <button type="button" class="btn btn-secondary btn-xs" id="btnRefreshEnroll">Refresh</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Sequence</th><th>Lead</th><th>Step</th><th>Next due</th><th>Status</th></tr></thead>
+                  <tbody id="enrollBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- RULES PANE -->
+          <div id="autoPaneRules" class="form-stack hidden">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">New Auto-Rule</h3>
+                <button type="button" class="btn btn-secondary btn-xs" id="btnToggleRuleForm">Hide / Show</button>
+              </div>
+              <div class="form-stack" id="ruleForm">
+                <div class="form-row-2">
+                  <label class="form-field"><span>Rule type</span>
+                    <select id="arKind"></select>
+                  </label>
+                  <label class="form-field"><span>Name</span>
+                    <input type="text" id="arName" placeholder="e.g. Qualify hot leads" />
+                  </label>
+                </div>
+                <div id="arConfig" class="form-stack"></div>
+                <div class="form-row-2">
+                  <label class="form-field"><span>Run every (minutes)</span>
+                    <input type="number" id="arInterval" value="60" min="5" max="10080" />
+                  </label>
+                  <label class="form-field"><span>Enabled</span>
+                    <select id="arEnabled"><option value="0">No — create disabled</option><option value="1">Yes — start running</option></select>
+                  </label>
+                </div>
+                <div class="form-actions">
+                  <button type="button" class="btn btn-primary" id="btnCreateRule">Create Rule</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Auto-Pilot Rules</h3>
+                <button type="button" class="btn btn-secondary btn-xs" id="btnRefreshRules">Refresh</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Rule</th><th>Type</th><th>Every</th><th>Last run</th><th>Result</th><th>On</th><th>Actions</th></tr></thead>
+                  <tbody id="rulesBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- OUTBOX PANE -->
+          <div id="autoPaneOutbox" class="form-stack hidden">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Email Outbox</h3>
+                <div class="auto-head-right">
+                  <select id="outboxStatusFilter" class="select-sm">
+                    <option value="">All statuses</option>
+                    <option value="draft">Draft</option>
+                    <option value="queued">Queued</option>
+                    <option value="sent">Sent</option>
+                    <option value="failed">Failed</option>
+                    <option value="cancelled">Cancelled</option>
+                  </select>
+                  <button type="button" class="btn btn-secondary btn-xs" id="btnReleaseAll">Queue all drafts</button>
+                  <button type="button" class="btn btn-secondary btn-xs" id="btnRefreshOutbox">Refresh</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>#</th><th>To</th><th>Subject</th><th>Status</th><th>Scheduled</th><th>Sent</th><th>Actions</th></tr></thead>
+                  <tbody id="outboxBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Send Test Email</h3></div>
+              <div class="form-stack">
+                <div class="form-row-2">
+                  <label class="form-field"><span>To</span>
+                    <input type="email" id="testEmailTo" placeholder="you@example.com" />
+                  </label>
+                  <label class="form-field"><span>Subject</span>
+                    <input type="text" id="testEmailSubject" value="MapScout Automation — Test Email" />
+                  </label>
+                </div>
+                <label class="form-field"><span>Message</span>
+                  <textarea id="testEmailBody" rows="3">This is a test email from the MapScout Automation Hub.</textarea>
+                </label>
+                <div class="form-actions">
+                  <button type="button" class="btn btn-primary" id="btnSendTest">Send Test</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Automation Activity Log</h3></div>
+              <div class="log-list" id="autoLogList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: ANALYTICS -->
+        <section class="view" id="view-analytics">
+          <div class="crm-kpi-grid crm-kpi-4">
+            <div class="card crm-kpi">
+              <div class="kpi-label">Total Pipeline Value</div>
+              <div class="crm-kpi-val" id="anPipeVal">₹0</div>
+              <div class="muted-sm" id="anAvgDeal">Avg deal ₹0</div>
+            </div>
+            <div class="card crm-kpi crm-kpi-ok">
+              <div class="kpi-label">Qualification Rate</div>
+              <div class="crm-kpi-val" id="anQualRate">0%</div>
+              <div class="muted-sm" id="anQualSub">0 potential of 0</div>
+            </div>
+            <div class="card crm-kpi crm-kpi-cyan">
+              <div class="kpi-label">Weighted Forecast</div>
+              <div class="crm-kpi-val" id="anWeighted">₹0</div>
+              <div class="muted-sm" id="anWonSub">Won: ₹0 (0)</div>
+            </div>
+            <div class="card crm-kpi crm-kpi-warn">
+              <div class="kpi-label">Outreach Logged</div>
+              <div class="crm-kpi-val" id="anOutreach">0</div>
+              <div class="muted-sm" id="anReachSub">0% have phone</div>
+            </div>
+          </div>
+
+          <div class="analytics-grid-2">
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Sales Conversion Funnel</h3><span class="muted-sm">Volume &amp; est. value</span></div>
+              <div id="anFunnelChart" class="card-pad"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Website Health &amp; Gap Mix</h3><span class="muted-sm">All tracked companies</span></div>
+              <div id="anWebDonut" class="card-pad an-donut-wrap"></div>
+            </div>
+          </div>
+
+          <div class="analytics-grid-2">
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Top Cities — Potential vs. Not Fit</h3><span class="muted-sm">Click a city to filter</span></div>
+              <div id="anCityChart" class="card-pad"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Discovery Velocity</h3><span class="muted-sm">Total &amp; no-website by day</span></div>
+              <div id="anTrendChart" class="card-pad"></div>
+            </div>
+          </div>
+
+          <div class="analytics-grid-2">
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Category Opportunity Matrix</h3><span class="muted-sm">Top niches by potential</span></div>
+              <div class="table-wrap">
+                <table class="data-table compact-table">
+                  <thead><tr><th>Category</th><th class="num">Total</th><th class="num">Potential</th><th class="num">No Web</th><th class="num">Fit</th><th class="num">Est. Value</th></tr></thead>
+                  <tbody id="anCatMatrixBody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="an-right-stack">
+              <div class="card">
+                <div class="card-header"><h3 class="card-title">Pipeline Stage Breakdown</h3><span class="muted-sm">Count &amp; est. value</span></div>
+                <div id="anStageBreakdown" class="card-pad"></div>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">Saved Lists &amp; Tags</h3>
+                <button type="button" class="btn btn-primary btn-xs" id="anNewListBtn">+ New List</button>
+              </div>
+              <div id="anListsBody" class="card-pad"></div>
+              <div class="an-tags-section">
+                <div class="muted-sm" style="margin-bottom:8px;">Active Tags (click to filter)</div>
+                <div id="anTagsCloud" class="tag-cloud"></div>
+              </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: DAILY REPORTS -->
+        <section class="view" id="view-reports">
+          <div class="view-head-row">
+            <div>
+              <h2 class="section-title">Daily Intelligence Briefings</h2>
+              <p class="card-sub">Everything found each day — No Website, Needs SaaS, Needs Automation, and ready-to-share exports.</p>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-secondary btn-sm" id="runDailySweepBtn">Run Today's Mission</button>
+              <button class="btn btn-primary btn-sm" id="genTodayReportBtn">Generate Today's Report</button>
+            </div>
+          </div>
+
+          <div class="reports-grid">
+            <div class="card report-list-card">
+              <div class="card-header"><h3 class="card-title">Archive</h3></div>
+              <div id="reportList" class="report-list">
+                <div class="empty-inline">No daily reports yet. Click "Generate Today's Report".</div>
+              </div>
+            </div>
+            <div class="card report-detail-card" id="reportDetailPane">
+              <div class="empty-inline">Select a daily report to view its full briefing.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: DAILY SCHEDULE -->
+        <section class="view" id="view-schedules">
+          <div class="view-head-row">
+            <div>
+              <h2 class="section-title">Autonomous Daily Roam Missions</h2>
+              <p class="card-sub">Schedule recurring Google Maps sweeps that run automatically and refresh your daily report.</p>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-secondary btn-sm" id="schedulesEditPacksBtn">⚙ Edit Quick Packs</button>
+              <button class="btn btn-primary btn-sm" id="newScheduleBtn">+ New Daily Mission</button>
+            </div>
+          </div>
+
+          <div id="schedulesList" class="schedule-grid"></div>
+
+          <div class="card deploy-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Keep Daily Scans Running 24/7</h3>
+                <p class="card-sub">The built-in scheduler runs automatically whenever this server is online. For unattended daily delivery on your own computer, VPS, or GitHub, use one of these pre-built commands:</p>
+              </div>
+            </div>
+            <div class="card-pad deploy-grid">
+              <div class="code-block-wrap">
+                <div class="code-label">Linux / macOS Cron (08:30 daily) <button class="link-btn-xs" data-copy="30 8 * * * cd /home/user/mapscout-agent && /usr/bin/python3 daily_runner.py --run-schedules --notify >> data/cron.log 2>&1">Copy</button></div>
+                <pre>30 8 * * * cd /path/to/mapscout-agent &amp;&amp; python3 daily_runner.py --run-schedules --notify</pre>
+              </div>
+              <div class="code-block-wrap">
+                <div class="code-label">Docker 24/7 Container <button class="link-btn-xs" data-copy="docker build -t mapscout-agent . && docker run -d -p 8000:8000 -v $(pwd)/data:/app/data mapscout-agent">Copy</button></div>
+                <pre>docker build -t mapscout-agent . &amp;&amp; docker run -d -p 8000:8000 -v $(pwd)/data:/app/data mapscout-agent</pre>
+              </div>
+            </div>
+            <div class="card-pad-sm muted-sm">GitHub Actions workflow is also included at <code class="mono">.github/workflows/daily-scan.yml</code> (runs 08:30 IST daily and saves Excel/HTML/CSV artifacts).</div>
+          </div>
+
+          <div class="card" style="margin-top:16px;">
+            <div class="card-header">
+              <h3 class="card-title">Scan Run History</h3>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table compact">
+                <thead>
+                  <tr>
+                    <th>Mission</th>
+                    <th>Status</th>
+                    <th>Source</th>
+                    <th>Zones</th>
+                    <th class="num">Found</th>
+                    <th class="num">New</th>
+                    <th class="num">No Web</th>
+                    <th class="num">SaaS</th>
+                    <th class="num">Auto</th>
+                    <th>Started</th>
+                  </tr>
+                </thead>
+                <tbody id="scanHistoryBody">
+                  <tr><td colspan="10" class="empty-cell">No scans executed yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: SETTINGS -->
+        <section class="view" id="view-settings">
+          <div class="view-head-row">
+            <div>
+              <h2 class="section-title">Agent Settings &amp; Integrations</h2>
+              <p class="card-sub">Configure data source, daily notification channels, outreach persona, and optional LLM.</p>
+            </div>
+            <button class="btn btn-primary btn-sm" id="saveSettingsBtn">Save Settings</button>
+          </div>
+
+          <form id="settingsForm" class="settings-grid">
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">General &amp; Outreach Identity</h3></div>
+              <div class="card-pad form-stack">
+                <div class="form-row-2">
+                  <div class="field"><label>Timezone</label><input name="timezone" type="text" placeholder="Asia/Kolkata" /></div>
+                  <div class="field"><label>Auto Daily Digest Time (HH:MM)</label><input name="auto_daily_report_time" type="time" /></div>
+                </div>
+                <div class="field"><label>Default Target Location</label><input name="default_location" type="text" /></div>
+                <div class="form-row-2">
+                  <div class="field"><label>Your Name (in pitches)</label><input name="sender_name" type="text" /></div>
+                  <div class="field"><label>Your Agency / Company</label><input name="sender_company" type="text" /></div>
+                </div>
+                <label class="checkbox-inline"><input type="checkbox" name="auto_notify_on_daily" /><span>Automatically send end-of-day digest to enabled channels</span></label>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Google Maps Data Source</h3></div>
+              <div class="card-pad form-stack">
+                <div class="field">
+                  <label>Active Engine</label>
+                  <select name="data_source">
+                    <option value="playwright">Live Browser Roamer (Playwright — Free, No API Key)</option>
+                    <option value="google_places">Official Google Places API (New) — Recommended for scale</option>
+                    <option value="serpapi">SerpAPI Google Maps Engine</option>
+                  </select>
+                </div>
+                <div class="field"><label>Google Places API Key <span class="muted">(optional)</span></label><input name="google_places_api_key" type="password" autocomplete="off" placeholder="AIza..." /></div>
+                <div class="field"><label>SerpAPI Key <span class="muted">(optional)</span></label><input name="serpapi_key" type="password" autocomplete="off" placeholder="Enter SerpAPI key" /></div>
+                <p class="muted-sm">Tip: Playwright works immediately with zero API keys. For high-volume daily production sweeps (1,000+ leads/day), plug in your own Google Places API key.</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Telegram, Slack, Discord &amp; Webhook</h3>
+              </div>
+              <div class="card-pad form-stack">
+                <div class="channel-box">
+                  <div class="channel-head">
+                    <label class="checkbox-inline"><input type="checkbox" name="telegram_enabled" /><strong>Telegram Bot</strong></label>
+                    <button type="button" class="btn btn-secondary btn-xs" data-test-channel="telegram">Send Test</button>
+                  </div>
+                  <div class="form-row-2">
+                    <input name="telegram_bot_token" type="password" autocomplete="off" placeholder="Bot token (123456:ABC...)" />
+                    <input name="telegram_chat_id" type="text" placeholder="Chat ID (e.g. -100...)" />
+                  </div>
+                </div>
+                <div class="channel-box">
+                  <div class="channel-head">
+                    <label class="checkbox-inline"><input type="checkbox" name="slack_enabled" /><strong>Slack Webhook</strong></label>
+                    <button type="button" class="btn btn-secondary btn-xs" data-test-channel="slack">Send Test</button>
+                  </div>
+                  <input name="slack_webhook_url" type="password" autocomplete="off" placeholder="https://hooks.slack.com/services/..." />
+                </div>
+                <div class="channel-box">
+                  <div class="channel-head">
+                    <label class="checkbox-inline"><input type="checkbox" name="discord_enabled" /><strong>Discord Webhook</strong></label>
+                    <button type="button" class="btn btn-secondary btn-xs" data-test-channel="discord">Send Test</button>
+                  </div>
+                  <input name="discord_webhook_url" type="password" autocomplete="off" placeholder="https://discord.com/api/webhooks/..." />
+                </div>
+                <div class="channel-box">
+                  <div class="channel-head">
+                    <label class="checkbox-inline"><input type="checkbox" name="custom_webhook_enabled" /><strong>Custom / WhatsApp / n8n / Make Webhook</strong></label>
+                    <button type="button" class="btn btn-secondary btn-xs" data-test-channel="custom_webhook">Send Test</button>
+                  </div>
+                  <input name="custom_webhook_url" type="password" autocomplete="off" placeholder="https://your-webhook-url..." />
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Email (SMTP) &amp; Optional AI Outreach</h3>
+              </div>
+              <div class="card-pad form-stack">
+                <div class="channel-box">
+                  <div class="channel-head">
+                    <label class="checkbox-inline"><input type="checkbox" name="smtp_enabled" /><strong>Daily Email Briefing (SMTP)</strong></label>
+                    <button type="button" class="btn btn-secondary btn-xs" data-test-channel="smtp">Send Test</button>
+                  </div>
+                  <div class="form-row-2">
+                    <input name="smtp_host" type="text" placeholder="smtp.gmail.com" />
+                    <input name="smtp_port" type="number" placeholder="587" />
+                  </div>
+                  <div class="form-row-2">
+                    <input name="smtp_user" type="text" placeholder="SMTP username / Gmail" />
+                    <input name="smtp_password" type="password" autocomplete="off" placeholder="App password" />
+                  </div>
+                  <div class="form-row-2">
+                    <input name="smtp_from" type="email" placeholder="From email" />
+                    <input name="smtp_to" type="text" placeholder="To email(s), comma-separated" />
+                  </div>
+                </div>
+
+                <div class="channel-box">
+                  <div class="channel-head">
+                    <label class="checkbox-inline"><input type="checkbox" name="llm_enabled" /><strong>Optional LLM Outreach Enhancer</strong></label>
+                    <span class="muted-sm">OpenAI-compatible</span>
+                  </div>
+                  <input name="llm_base_url" type="text" placeholder="https://api.openai.com/v1" />
+                  <div class="form-row-2">
+                    <input name="llm_api_key" type="password" autocomplete="off" placeholder="API key (optional)" />
+                    <input name="llm_model" type="text" placeholder="gpt-4o-mini" />
+                  </div>
+                </div>
+                <div class="muted-sm" id="dbStatsLine">Database ready.</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Deal Pricing &amp; Currency</h3></div>
+              <div class="card-pad form-stack">
+                <p class="muted-sm">Used to auto-estimate pipeline &amp; forecast values for Potential Clients (custom deal values set on a lead always take priority).</p>
+                <div class="form-row-3">
+                  <div class="field">
+                    <label>Currency</label>
+                    <select name="currency">
+                      <option value="INR">INR (₹)</option>
+                      <option value="USD">USD ($)</option>
+                      <option value="AED">AED</option>
+                      <option value="EUR">EUR (€)</option>
+                      <option value="GBP">GBP (£)</option>
+                    </select>
+                  </div>
+                  <div class="field"><label>New Website Build</label><input name="price_website_new" type="number" min="0" step="500" /></div>
+                  <div class="field"><label>Rebuild / Fix Site</label><input name="price_website_fix" type="number" min="0" step="500" /></div>
+                </div>
+                <div class="form-row-3">
+                  <div class="field"><label>SaaS / Booking</label><input name="price_saas" type="number" min="0" step="500" /></div>
+                  <div class="field"><label>AI Automation</label><input name="price_automation" type="number" min="0" step="500" /></div>
+                  <div class="field"><label>Follow-up Days</label><input name="default_followup_days" type="number" min="1" max="30" /></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card settings-span-2" id="securityCenterCard">
+              <div class="card-header">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <h3 class="card-title">🛡 Security Center &amp; Password Lock</h3>
+                  <span class="pill pill-new" id="secScorePill">Checking…</span>
+                  <span class="pill pill-warm" id="authStatusPill">Unlocked (Open)</span>
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="btn btn-ghost btn-xs" id="btnRefreshSecurity">Refresh Audit</button>
+                </div>
+              </div>
+              <div class="card-pad form-stack">
+                <p class="muted-sm" style="margin:0;">Hardened with strict CSP (no inline scripts), CSRF tokens, rate limiting, brute-force lockout, SSRF filtering, CSV/Excel formula neutralization, and secret-scrubbed backups. Enable the password lock below (or set <code>MAPSCOUT_PASSWORD</code> + <code>MAPSCOUT_STRICT_FRAMING=true</code>) before hosting publicly.</p>
+                <div class="muted-sm mono" id="secMetaLine" style="font-size:11px;"></div>
+
+                <div class="sec-grid" id="secChecksList"></div>
+
+                <div class="sec-auth-box">
+                  <div class="field hidden" id="secCurrentPwWrap">
+                    <label>Current Password <span class="muted">(required to change or disable lock)</span></label>
+                    <input id="secCurrentPasswordInput" type="password" autocomplete="current-password" placeholder="Enter current password..." />
+                  </div>
+                  <div class="field">
+                    <label>Set / Update Password <span class="muted">(min 10 chars, letters + numbers/symbols)</span></label>
+                    <input id="secPasswordInput" type="password" maxlength="256" autocomplete="new-password" placeholder="Enter strong passphrase (10+ chars)..." />
+                    <div class="sec-meter"><div class="sec-meter-fill" id="secPwMeterFill"></div></div>
+                    <div class="muted-sm" id="secPwMeterLabel" style="font-size:11px;margin-top:3px;">Min 10 chars · mix at least 2 types (letters, numbers, symbols)</div>
+                  </div>
+                  <div class="btn-row" style="flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary btn-xs" id="btnEnableAuth">Enable &amp; Save Lock</button>
+                    <button type="button" class="btn btn-secondary btn-xs" id="btnDisableAuth">Disable Lock</button>
+                    <button type="button" class="btn btn-ghost btn-xs hidden" id="btnRevokeSessions">Sign Out Other Sessions</button>
+                  </div>
+                </div>
+
+                <details class="sec-audit-details">
+                  <summary class="muted-sm" style="cursor:pointer;font-weight:600;">Recent Security Audit Events</summary>
+                  <div class="sec-audit-list" id="secAuditList"></div>
+                </details>
+              </div>
+            </div>
+
+            <div class="card settings-span-2">
+              <div class="card-header">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <h3 class="card-title">Quick Packs &amp; Scan Focus</h3>
+                  <span class="pill pill-active" id="settingsPackModePill">Packs-Only ON</span>
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="btn btn-primary btn-xs" id="settingsEditPacksBtn">⚙ Manage Quick Packs</button>
+                  <button type="button" class="btn btn-secondary btn-xs" id="settingsSyncSchedPacksBtn">Sync All Schedules</button>
+                </div>
+              </div>
+              <div class="card-pad">
+                <p class="muted-sm" style="margin:0 0 10px;">Customize your business-type packs here. When <strong>Packs-Only Mode</strong> is ON, all scans (Live Radar, New Scan, and Daily Schedules) focus strictly on your active Quick Packs and filter out off-pack results.</p>
+                <div class="sp-summary-wrap" id="settingsPacksList"></div>
+              </div>
+            </div>
+
+            <div class="card settings-span-2">
+              <div class="card-header">
+                <h3 class="card-title">Data Hygiene &amp; Backups</h3>
+                <div class="btn-row">
+                  <a class="btn btn-primary btn-xs" href="/api/backup/db" download>SQLite Backup (.db)</a>
+                  <a class="btn btn-secondary btn-xs" href="/api/backup/json" download>Full JSON Archive</a>
+                  <button type="button" class="btn btn-secondary btn-xs" id="btnScanDuplicates">Scan Duplicates</button>
+                </div>
+              </div>
+              <div class="card-pad">
+                <p class="muted-sm" style="margin:0;">SQLite backups use an online WAL-safe snapshot. Scan Duplicates finds companies sharing a phone number or identical name &amp; city so you can merge them without losing notes, tasks, or history.</p>
+                <div id="duplicatesResult" class="dup-list"></div>
+              </div>
+            </div>
+
+            <div class="card settings-span-2 danger-zone-card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title" style="color:var(--danger);">Danger Zone — Delete All &amp; Start Fresh</h3>
+                </div>
+                <button type="button" class="btn btn-danger btn-xs" id="settingsResetBtn">Delete All Data…</button>
+              </div>
+              <div class="card-pad">
+                <p class="muted-sm" style="margin:0;">Permanently delete all scanned companies, scan runs, radar zones, tasks, timeline logs, and optionally daily reports, saved lists, or schedules — then optionally launch a brand-new scan immediately. Your API keys, pricing settings, and password lock are preserved. Download a SQLite backup above first if you want a copy.</p>
+              </div>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Slide-over Lead Intelligence Drawer -->
+  <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+  <aside class="drawer hidden" id="leadDrawer" aria-label="Company details">
+    <div class="drawer-content" id="drawerContent"></div>
+  </aside>
+
+  <!-- Schedule Modal -->
+  <div class="modal-backdrop hidden" id="scheduleModalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="scheduleModalTitle">
+      <div class="modal-head">
+        <h3 id="scheduleModalTitle">New Daily Roam Mission</h3>
+        <button class="icon-btn" id="closeScheduleModal" aria-label="Close">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <form id="scheduleForm" class="form-stack modal-body">
+        <input type="hidden" name="id" />
+        <div class="field"><label>Mission Name</label><input name="name" required placeholder="e.g. Ahmedabad Dental Clinics" /></div>
+        <div class="field"><label>Location</label><input name="location" required placeholder="Ahmedabad, Gujarat" /></div>
+        <div class="field">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <label style="margin:0;">Target Quick Packs</label>
+            <button type="button" class="link-btn-xs" id="schedEditPacksBtn">⚙ Edit Packs</button>
+          </div>
+          <div class="packs-chips-inline" id="schedPackModeRow" style="margin-top:4px;"></div>
+          <div class="packs-chips-inline hidden" id="schedPacksBar" style="margin-top:6px;"></div>
+        </div>
+        <div class="field"><label>Niches <span class="muted">(auto-synced when using Quick Packs)</span></label><input name="niches" required placeholder="Dental clinic, Dermatologist" /></div>
+        <div class="form-row-3">
+          <div class="field"><label>Grid</label><select name="grid_size"><option value="1">1×1</option><option value="2" selected>2×2</option><option value="3">3×3</option></select></div>
+          <div class="field"><label>Radius (km)</label><input name="radius_km" type="number" min="1" max="50" value="6" /></div>
+          <div class="field"><label>Max / Zone</label><input name="max_per_sector" type="number" min="3" max="50" value="15" /></div>
+        </div>
+        <div class="form-row-2">
+          <div class="field"><label>Run Time (local)</label><input name="run_time" type="time" value="08:30" required /></div>
+          <div class="field"><label>Days of Week</label><input name="days_of_week" value="mon,tue,wed,thu,fri,sat" placeholder="mon,tue,wed,thu,fri" /></div>
+        </div>
+        <div class="check-row">
+          <label class="checkbox-inline"><input type="checkbox" name="deep_scan" /><span>Scan reviews</span></label>
+          <label class="checkbox-inline"><input type="checkbox" name="auto_report" checked /><span>Auto-update daily report</span></label>
+          <label class="checkbox-inline"><input type="checkbox" name="auto_notify" /><span>Send notifications</span></label>
+          <label class="checkbox-inline"><input type="checkbox" name="enabled" checked /><span>Enabled</span></label>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="cancelScheduleModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Mission</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Global Command Palette Modal (Ctrl/Cmd+K) -->
+  <div class="modal-backdrop hidden" id="cmdModalBackdrop">
+    <div class="modal cmd-modal" role="dialog" aria-modal="true" aria-label="Client command palette">
+      <form class="cmd-modal-form" id="cmdModalForm">
+        <span class="cmd-prompt mono">&gt;_</span>
+        <input type="text" id="cmdModalInput" class="cmd-input mono" autocomplete="off"
+          placeholder="Type command: /potential, /potential ahmedabad no-web, /not-potential, /why #2, /mark #12 not, /help" />
+        <button type="submit" class="btn btn-primary btn-xs">Run</button>
+        <button type="button" class="icon-btn" id="closeCmdModal" aria-label="Close">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </form>
+      <div class="cmd-chips cmd-modal-chips">
+        <button type="button" class="cmd-chip cmd-chip-ok" data-modal-cmd="/potential">/potential</button>
+        <button type="button" class="cmd-chip cmd-chip-ok" data-modal-cmd="/potential high with-phone">/potential high with-phone</button>
+        <button type="button" class="cmd-chip" data-modal-cmd="/potential no-web">/potential no-web</button>
+        <button type="button" class="cmd-chip cmd-chip-no" data-modal-cmd="/not-potential">/not-potential</button>
+        <button type="button" class="cmd-chip" data-modal-cmd="/compare">/compare</button>
+        <button type="button" class="cmd-chip" data-modal-cmd="/export potential csv">/export potential csv</button>
+        <button type="button" class="cmd-chip" data-modal-cmd="/pipeline">/pipeline</button>
+        <button type="button" class="cmd-chip" data-modal-cmd="/tasks">/tasks</button>
+        <button type="button" class="cmd-chip" data-modal-cmd="/outreach">/outreach</button>
+        <button type="button" class="cmd-chip" data-modal-cmd="/analytics">/analytics</button>
+        <button type="button" class="cmd-chip" data-modal-cmd="/help">/help</button>
+      </div>
+      <div class="cmd-modal-body" id="cmdModalResult"></div>
+      <div class="cmd-modal-foot muted-sm">
+        <span><kbd class="kbd-chip">Enter</kbd> run · <kbd class="kbd-chip">↑↓</kbd> history · <kbd class="kbd-chip">Esc</kbd> close</span>
+        <span class="mono">Terminal: python3 clients.py /potential</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Bulk Action Bar -->
+  <div class="bulk-bar hidden" id="bulkActionBar" role="region" aria-label="Bulk actions">
+    <span class="bulk-count"><strong id="bulkCountNum">0</strong> selected</span>
+    <select id="bulkStageSel" class="select-sm select-xs">
+      <option value="">Move stage…</option>
+      <option value="new">New</option>
+      <option value="qualified">Qualified</option>
+      <option value="contacted">Contacted</option>
+      <option value="replied">Replied</option>
+      <option value="won">Won</option>
+      <option value="ignored">Ignored</option>
+    </select>
+    <select id="bulkFitSel" class="select-sm select-xs">
+      <option value="">Set fit…</option>
+      <option value="potential">Potential Client</option>
+      <option value="not_potential">Not Potential</option>
+      <option value="auto">Reset Auto</option>
+    </select>
+    <select id="bulkListSel" class="select-sm select-xs"><option value="">Add to list…</option></select>
+    <button type="button" class="btn btn-secondary btn-xs" id="bulkTagBtn">+ Tag</button>
+    <button type="button" class="btn btn-secondary btn-xs" id="bulkTaskBtn">+ Task</button>
+    <button type="button" class="btn btn-secondary btn-xs" id="bulkExportBtn">CSV</button>
+    <button type="button" class="btn btn-danger btn-xs" id="bulkDeleteBtn">Delete</button>
+    <button type="button" class="icon-btn" id="bulkClearBtn" title="Clear selection">✕</button>
+  </div>
+
+  <!-- Modal: Add Company -->
+  <div class="modal-backdrop hidden" id="addLeadModalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3>Add Company Manually</h3>
+        <button type="button" class="icon-btn" data-close-modal="addLeadModalBackdrop" aria-label="Close">✕</button>
+      </div>
+      <form id="addLeadForm" class="form-stack modal-body">
+        <div class="form-row-2">
+          <div class="field"><label>Company Name *</label><input type="text" id="alName" required placeholder="e.g. Apex Dental Care" /></div>
+          <div class="field"><label>Category / Niche</label><input type="text" id="alCategory" placeholder="e.g. Dental clinic" /></div>
+        </div>
+        <div class="form-row-2">
+          <div class="field"><label>City</label><input type="text" id="alCity" placeholder="e.g. Ahmedabad" /></div>
+          <div class="field"><label>Area / Neighborhood</label><input type="text" id="alHood" placeholder="e.g. Navrangpura" /></div>
+        </div>
+        <div class="form-row-2">
+          <div class="field"><label>Phone / WhatsApp</label><input type="text" id="alPhone" placeholder="+91 98..." /></div>
+          <div class="field"><label>Email</label><input type="email" id="alEmail" placeholder="owner@company.com" /></div>
+        </div>
+        <div class="form-row-2">
+          <div class="field"><label>Website URL</label><input type="text" id="alWebsite" placeholder="https://... (blank if none)" /></div>
+          <div class="field">
+            <label>Website Status</label>
+            <select id="alWebStatus">
+              <option value="none">No website</option>
+              <option value="social_only">Social only</option>
+              <option value="broken">Broken</option>
+              <option value="outdated">Outdated</option>
+              <option value="active">Active</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="field"><label>Deal Value (0 = auto)</label><input type="number" id="alValue" min="0" value="0" /></div>
+          <div class="field">
+            <label>Stage</label>
+            <select id="alStage">
+              <option value="new">New</option>
+              <option value="qualified" selected>Qualified</option>
+              <option value="contacted">Contacted</option>
+              <option value="replied">Replied</option>
+              <option value="won">Won</option>
+            </select>
+          </div>
+          <div class="field"><label>Decision Maker</label><input type="text" id="alDM" placeholder="Name / Role" /></div>
+        </div>
+        <div class="field"><label>Tags (comma-separated)</label><input type="text" id="alTags" placeholder="vip, inbound, referral" /></div>
+        <div class="field"><label>Notes</label><textarea id="alNotes" rows="2" placeholder="Context, referral, requirements..."></textarea></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary btn-sm" data-close-modal="addLeadModalBackdrop">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save Company</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Import CSV -->
+  <div class="modal-backdrop hidden" id="importCsvModalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3>Import Companies from CSV</h3>
+        <button type="button" class="icon-btn" data-close-modal="importCsvModalBackdrop" aria-label="Close">✕</button>
+      </div>
+      <div class="form-stack modal-body">
+        <p class="muted-sm" style="margin:0;">Upload or paste up to 500 rows. Automatically scored, classified, and deduplicated.</p>
+        <div class="field"><label>Upload .csv file</label><input type="file" id="csvFileInput" accept=".csv,text/csv" /></div>
+        <div class="field">
+          <label>Or paste CSV (<code>name, category, city, neighborhood, phone, email, website, deal_value, stage, tags, notes</code>)</label>
+          <textarea id="csvPasteArea" rows="6" placeholder="name,category,city,neighborhood,phone,website,stage&#10;Bright Smile Dental,Dental clinic,Ahmedabad,Satellite,+91 98250 11223,,qualified"></textarea>
+        </div>
+        <div id="csvImportStatus" class="muted-sm"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnDownloadSampleCsv">Sample CSV</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnRunCsvImport">Import Now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Outreach Template -->
+  <div class="modal-backdrop hidden" id="templateModalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 id="tplModalTitle">New Outreach Template</h3>
+        <button type="button" class="icon-btn" data-close-modal="templateModalBackdrop" aria-label="Close">✕</button>
+      </div>
+      <form id="templateForm" class="form-stack modal-body">
+        <input type="hidden" id="tplId" />
+        <div class="form-row-2">
+          <div class="field"><label>Template Name *</label><input type="text" id="tplName" required placeholder="e.g. Clinic No-Website Pitch" /></div>
+          <div class="field">
+            <label>Channel</label>
+            <select id="tplChannel">
+              <option value="whatsapp">WhatsApp</option>
+              <option value="email">Email</option>
+              <option value="call">Cold Call</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field"><label>Category</label><input type="text" id="tplCategory" placeholder="no_website, saas, followup" /></div>
+          <div class="field"><label>Email Subject (optional)</label><input type="text" id="tplSubject" placeholder="Quick idea for {{company}}" /></div>
+        </div>
+        <div class="field"><label>Message Body *</label><textarea id="tplBody" rows="7" required placeholder="Hi {{company}} team..."></textarea></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary btn-sm" data-close-modal="templateModalBackdrop">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save Template</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Saved List -->
+  <div class="modal-backdrop hidden" id="listModalBackdrop">
+    <div class="modal modal-narrow" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3>Create Saved List</h3>
+        <button type="button" class="icon-btn" data-close-modal="listModalBackdrop" aria-label="Close">✕</button>
+      </div>
+      <form id="listForm" class="form-stack modal-body">
+        <div class="field"><label>List Name *</label><input type="text" id="listName" required placeholder="e.g. Ahmedabad Dental VIPs" /></div>
+        <div class="field"><label>Description</label><input type="text" id="listDesc" placeholder="Optional campaign note..." /></div>
+        <div class="field">
+          <label>Accent Color</label>
+          <div class="color-swatches" id="listColorSwatches">
+            <button type="button" class="swatch active" data-color="#06b6d4" style="background:#06b6d4;" aria-label="Cyan"></button>
+            <button type="button" class="swatch" data-color="#22c55e" style="background:#22c55e;" aria-label="Green"></button>
+            <button type="button" class="swatch" data-color="#a855f7" style="background:#a855f7;" aria-label="Purple"></button>
+            <button type="button" class="swatch" data-color="#facc15" style="background:#facc15;" aria-label="Yellow"></button>
+            <button type="button" class="swatch" data-color="#f97316" style="background:#f97316;" aria-label="Orange"></button>
+            <button type="button" class="swatch" data-color="#ff3b6b" style="background:#ff3b6b;" aria-label="Rose"></button>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary btn-sm" data-close-modal="listModalBackdrop">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Create List</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Delete All & Start New Scan -->
+  <div class="modal-backdrop hidden" id="resetWorkspaceModalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+      <div class="modal-head">
+        <h3 id="resetModalTitle" style="color:var(--danger);">Delete All Data &amp; Start New Scan</h3>
+        <button type="button" class="icon-btn" data-close-modal="resetWorkspaceModalBackdrop" aria-label="Close">✕</button>
+      </div>
+      <div class="form-stack modal-body">
+        <div class="reset-warn-box">
+          <strong>This permanently clears your workspace:</strong>
+          <div class="mono" id="resetSummaryCounts" style="margin-top:4px;font-size:12.5px;">0 companies</div>
+          <div class="hidden" id="resetRunningWarn" style="margin-top:6px;color:var(--warn);font-size:12px;">⚠ An active scan is currently running and will be stopped before deleting.</div>
+          <div style="margin-top:8px;"><a class="link-btn-xs" href="/api/backup/db" download>↓ Download SQLite backup (.db) first</a></div>
+        </div>
+
+        <div class="reset-checks">
+          <label class="checkbox-inline"><input type="checkbox" checked disabled /><span>All companies, scan runs, radar zones, tasks, activity timeline &amp; logs</span></label>
+          <label class="checkbox-inline"><input type="checkbox" id="resetChkReports" checked /><span>Daily reports &amp; exported HTML/CSV/Excel report files</span></label>
+          <label class="checkbox-inline"><input type="checkbox" id="resetChkLists" /><span>Saved lists</span></label>
+          <label class="checkbox-inline"><input type="checkbox" id="resetChkFilters" /><span>Custom saved filter views</span></label>
+          <label class="checkbox-inline"><input type="checkbox" id="resetChkTemplates" /><span>Reset outreach templates back to the 6 defaults</span></label>
+          <label class="checkbox-inline"><input type="checkbox" id="resetChkSchedules" /><span>Delete all daily schedules</span></label>
+          <p class="muted-sm" style="margin:2px 0 0;">Kept safely: API keys, sender identity, currency/pricing, and password lock. An automatic backup snapshot is also saved to <code>data/backups/</code> before clearing.</p>
+        </div>
+
+        <div class="reset-scan-box">
+          <label class="checkbox-inline" style="font-weight:600;color:var(--ink);">
+            <input type="checkbox" id="resetStartScanChk" checked />
+            <span>Immediately start a new scan after deleting</span>
+          </label>
+          <div id="resetNewScanFields" class="form-stack" style="margin-top:10px;">
+            <div class="form-row-2">
+              <div class="field"><label>Target City / Area</label><input type="text" id="resetScanLocation" placeholder="e.g. Surat, Gujarat" /></div>
+              <div class="field"><label>Niches (comma-separated)</label><input type="text" id="resetScanNiches" placeholder="e.g. Dental clinic, Gym" /></div>
+            </div>
+            <div class="reset-pack-row" style="align-items:center;">
+              <div class="packs-chips-inline" id="resetPacksBar"></div>
+              <button type="button" class="link-btn-xs" id="resetEditPacksBtn">⚙ Edit Packs</button>
+            </div>
+            <div class="form-row-3">
+              <div class="field"><label>Grid</label><select id="resetScanGrid"><option value="1">1×1 (1 zone)</option><option value="2" selected>2×2 (4 zones)</option><option value="3">3×3 (9 zones)</option></select></div>
+              <div class="field"><label>Radius</label><select id="resetScanRadius"><option value="3">3 km</option><option value="6" selected>6 km</option><option value="10">10 km</option><option value="18">18 km</option></select></div>
+              <div class="field"><label>Max / Zone</label><select id="resetScanMax"><option value="6">6</option><option value="10" selected>10</option><option value="15">15</option><option value="25">25</option></select></div>
+            </div>
+            <label class="checkbox-inline"><input type="checkbox" id="resetScanDeep" /><span>Also scan Google reviews (slower)</span></label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Type <code>DELETE</code> to confirm</label>
+          <input type="text" id="resetConfirmInput" placeholder="DELETE" autocomplete="off" />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary btn-sm" data-close-modal="resetWorkspaceModalBackdrop">Cancel</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btnResetDeleteOnly" disabled>Delete All Only</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnResetDeleteAndScan" disabled>Delete All &amp; Start Scan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Manage Quick Packs & Scan Focus -->
+  <div class="modal-backdrop hidden" id="packsModalBackdrop" style="z-index: 1200;">
+    <div class="modal packs-modal" role="dialog" aria-modal="true" aria-labelledby="packsModalTitle">
+      <div class="modal-head">
+        <div>
+          <h3 id="packsModalTitle">Manage Quick Packs &amp; Scan Focus</h3>
+          <div class="muted-sm" id="packsModalCount">0 active packs</div>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="packsModalBackdrop" aria-label="Close">✕</button>
+      </div>
+      <div class="form-stack modal-body">
+        <div class="pk-focus-box">
+          <label class="checkbox-inline pk-focus-row">
+            <input type="checkbox" id="packsModalOnlyChk" checked />
+            <div>
+              <div class="pk-focus-title">Packs-Only Mode <span class="muted-sm">(recommended)</span></div>
+              <div class="muted-sm">All scans (Live Radar, New Scan, and Daily Schedules) only focus on your enabled Quick Packs.</div>
+            </div>
+          </label>
+          <label class="checkbox-inline pk-focus-row">
+            <input type="checkbox" id="packsModalStrictChk" checked />
+            <div>
+              <div class="pk-focus-title">Strict Off-Pack &amp; Distance Filter</div>
+              <div class="muted-sm">Automatically skips unrelated Google Maps businesses and stray listings far outside your scan radius.</div>
+            </div>
+          </label>
+        </div>
+
+        <form id="packEditorForm" class="pk-editor-box form-stack">
+          <div class="pk-editor-head">
+            <strong id="packEditTitle">Add New Quick Pack</strong>
+            <button type="button" class="link-btn-xs hidden" id="packEditCancelBtn">Cancel edit</button>
+          </div>
+          <div class="form-row-2 pk-editor-grid">
+            <div class="field">
+              <label for="packEditName">Pack Name</label>
+              <input type="text" id="packEditName" maxlength="60" placeholder="e.g. Solar &amp; EV, Clinics, Hotels" required />
+            </div>
+            <div class="field">
+              <label for="packEditNiches">Business Types / Niches <span class="muted">(comma-separated)</span></label>
+              <input type="text" id="packEditNiches" placeholder="e.g. Solar panel installer, Inverter dealer, EV charger" required />
+            </div>
+          </div>
+          <div class="pk-editor-foot">
+            <label class="checkbox-inline"><input type="checkbox" id="packEditEnabled" checked /><span>Active (include in scans &amp; Quick Packs bar)</span></label>
+            <button type="submit" class="btn btn-primary btn-xs" id="packEditSubmitBtn">+ Add Pack</button>
+          </div>
+        </form>
+
+        <div class="pk-list" id="packsModalList"></div>
+
+        <div class="pk-modal-foot">
+          <div class="btn-row" style="flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-xs" id="packsSyncSchedulesBtn" title="Point every daily schedule at All Active Quick Packs">Sync All Schedules</button>
+            <button type="button" class="btn btn-ghost btn-xs" id="packsResetDefaultsBtn" style="color:var(--warn);">Reset 7 Defaults</button>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" data-close-modal="packsModalBackdrop">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Auto-Save Organized Groups as Lists -->
+  <div class="modal-backdrop hidden" id="orgAutoListsModalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="orgAutoListsTitle" style="max-width:500px;">
+      <div class="modal-head">
+        <h3 id="orgAutoListsTitle">Auto-Save Groups as Lists</h3>
+        <button type="button" class="icon-btn" data-close-modal="orgAutoListsModalBackdrop" aria-label="Close">✕</button>
+      </div>
+      <div class="form-stack modal-body">
+        <p class="muted-sm" style="margin:0;">Save every current organized folder as its own reusable Saved List (usable in Companies, Outreach Hub, and Pipeline).</p>
+        <div class="field">
+          <label for="orgAutoListPrefix">List Name Prefix <span class="muted">(optional)</span></label>
+          <input type="text" id="orgAutoListPrefix" maxlength="24" placeholder="e.g. Niche (leave blank for exact folder name)" />
+        </div>
+        <label class="checkbox-inline">
+          <input type="checkbox" id="orgAutoListOverwrite" checked />
+          <span>Replace members if a list with the same name already exists (uncheck to merge)</span>
+        </label>
+        <div class="muted-sm" id="orgAutoListCount" style="font-weight:600;color:var(--accent-hover);"></div>
+        <div class="sp-summary-wrap" id="orgAutoListPreview"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary btn-sm" data-close-modal="orgAutoListsModalBackdrop">Cancel</button>
+          <button type="button" class="btn btn-primary btn-sm" id="orgAutoListConfirmBtn">Save All Lists</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Lock Overlay -->
+  <div class="auth-overlay hidden" id="authOverlay">
+    <form class="auth-card" id="authLoginForm">
+      <div class="auth-logo">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 34 34" fill="none"><circle cx="17" cy="17" r="13" stroke="#fff" stroke-width="0.9" opacity="0.65"/><circle cx="17" cy="17" r="8" stroke="#fff" stroke-width="0.8" opacity="0.5"/><circle cx="17" cy="17" r="2.5" fill="#22c55e"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">MapScout</div>
+          <div class="brand-sub">Protected Workspace</div>
+        </div>
+      </div>
+      <div class="field" style="margin-top:16px;">
+        <label>Dashboard Password</label>
+        <input type="password" id="authPasswordInput" placeholder="Enter password to unlock" required autocomplete="current-password" />
+      </div>
+      <div id="authErrorMsg" class="auth-error hidden"></div>
+      <button type="submit" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;margin-top:12px;">Unlock Workspace</button>
+    </form>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script src="/static/vendor/leaflet.js"></script>
+  <script src="/static/map.js?v=30"></script>
+  <script src="/static/crm.js?v=30"></script>
+  <script src="/static/packs.js?v=30"></script>
+  <script src="/static/filters.js?v=30"></script>
+  <script src="/static/organizer.js?v=30"></script>
+  <script src="/static/gestures.js?v=30"></script>
+  <script src="/static/automation.js?v=30"></script>
+  <script src="/static/app.js?v=30"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6c449adcd178730',t:'MTc5NzY2MTA4Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6c449adcd178730',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
